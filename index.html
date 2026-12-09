@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý nhân khẩu – TDP 7 | Bản thử nghiệm</title>
+<style>
+:root{--navy:#173b69;--blue:#2563eb;--bg:#f3f6fb;--line:#e3e9f2;--muted:#64748b;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#172033}
+header{background:var(--navy);color:white;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:750;font-size:16px}.sub{font-size:12px;color:#d7e5f6;margin-top:2px}.demo{background:#fff2cc;color:#805b00;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
+.shell{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 62px)}nav{background:white;border-right:1px solid var(--line);padding:16px 10px}
+nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#334155;margin:2px 0;cursor:pointer;font-weight:550}
+nav button.active,nav button:hover{background:#eaf1ff;color:#174ea6}.navtitle{font-size:11px;color:#94a3b8;padding:12px 12px 5px;text-transform:uppercase;letter-spacing:.07em}
+main{padding:24px;max-width:1400px;width:100%;margin:auto}.page{display:none}.page.active{display:block}
+h1{font-size:23px;margin:0 0 5px}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #173b6908}
+.kpi{font-size:27px;font-weight:750;margin:7px 0 2px}.klabel{color:var(--muted);font-size:12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0;align-items:center}
+input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;background:white;color:#172033;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
+button.primary,.btn{border:0;background:var(--blue);color:white;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}
+button.secondary{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:8px;padding:9px 13px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:#64748b;background:#f8fafc}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:white}
+.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf1ff;color:#1d4ed8;font-size:11px;font-weight:650}
+.notice{padding:12px 14px;border-radius:9px;background:#fff7e6;border:1px solid #f5d58a;color:#795500;margin:13px 0}
+.success{background:#ecfdf3;border-color:#bbf7d0;color:#166534}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.searchbox{display:flex;gap:8px}.searchbox input{flex:1}
+.person{padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fff}
+.person strong{display:block}.actions{display:flex;gap:7px;flex-wrap:wrap}
+.modal{display:none;position:fixed;inset:0;background:#0f172a88;z-index:5;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{background:white;border-radius:14px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#475569;font-weight:650}.field.full{grid-column:1/-1}
+footer{padding:16px;color:#64748b;font-size:11px;text-align:center}
+
+.tree-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.tree-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.tree-house{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;overflow:auto}
+.tree-house h2{margin-bottom:4px}.tree-canvas{min-width:250px;padding:14px 4px 4px;text-align:center}
+.tree-node{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:118px;max-width:180px;padding:10px 12px;border:1px solid #b9c9df;border-radius:10px;background:#f8fbff;margin:5px;vertical-align:top}
+.tree-node.head{background:#eaf1ff;border-color:#8eb2ef}.tree-node.spouse{background:#fff5f7;border-color:#f0b7c5}.tree-node.child{background:#f0fdf4;border-color:#a7dfb8}.tree-node.other{background:#fff9e9;border-color:#ecd28b}
+.tree-node b{font-size:12px}.tree-node small{font-size:10px;color:#64748b;margin-top:3px}
+.tree-couple{display:flex;justify-content:center;align-items:center;gap:5px;position:relative;padding-bottom:18px}
+.tree-couple:after{content:"";position:absolute;bottom:0;left:50%;height:18px;border-left:2px solid #b7c5d8}
+.tree-children{position:relative;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:16px}
+.tree-children:before{content:"";position:absolute;top:0;left:12%;right:12%;border-top:2px solid #b7c5d8}
+.tree-branch{position:relative;display:flex;flex-direction:column;align-items:center;min-width:100px;padding-top:10px}
+.tree-branch:before{content:"";position:absolute;top:0;height:10px;border-left:2px solid #b7c5d8}
+.tree-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:#64748b;font-size:11px}
+.tree-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:#eaf1ff;border:1px solid #8eb2ef;margin-right:5px}
+.tree-legend span:nth-child(2):before{background:#fff5f7;border-color:#f0b7c5}.tree-legend span:nth-child(3):before{background:#f0fdf4;border-color:#a7dfb8}.tree-legend span:nth-child(4):before{background:#fff9e9;border-color:#ecd28b}
+
+@media(max-width:800px){.shell{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px}nav button{white-space:nowrap;width:auto}.navtitle{display:none}main{padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){header{padding:12px 14px}.cards{gap:8px}.card{padding:12px}.kpi{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.searchbox{flex-direction:column}}
+</style></head>
+<body>
+<header><div><div class="brand">QUẢN LÝ NHÂN KHẨU · TỔ DÂN PHỐ 7</div><div class="sub">Phường Tân Lập · Tỉnh Đắk Lắk</div></div><span class="demo">BẢN THỬ NGHIỆM · DỮ LIỆU GIẢ</span></header>
+<div class="shell">
+<nav>
+<div class="navtitle">Nghiệp vụ</div>
+<button class="active" data-page="dashboard">▦ Tổng quan</button>
+<button data-page="search">⌕ Tra cứu nhân khẩu</button>
+<button data-page="households">⌂ Hộ gia đình</button>
+<button data-page="liaison">⇄ Liên gia</button>
+<button data-page="familytree">♧ Sơ đồ gia đình</button>
+<button data-page="people">♙ Nhân khẩu</button>
+<button data-page="history">◷ Biến động dân cư</button>
+<div class="navtitle">Hệ thống</div>
+<button data-page="accounts">⚙ Tài khoản & phân quyền</button>
+<button data-page="schema">▤ Thiết kế dữ liệu</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h1>Tổng quan dân cư</h1><div class="muted">Số liệu minh họa từ bộ dữ liệu giả lập; không phản ánh dân số thực tế.</div>
+<div class="cards">
+<div class="card"><div class="klabel">Hộ gia đình</div><div class="kpi" id="kHouses">8</div><div class="small muted">Trong các liên gia mẫu</div></div>
+<div class="card"><div class="klabel">Nhân khẩu</div><div class="kpi" id="kPeople">22</div><div class="small muted">Hồ sơ giả lập</div></div>
+<div class="card"><div class="klabel">Liên gia</div><div class="kpi" id="kLiaison">3</div><div class="small muted">Mã LG-01 đến LG-03</div></div>
+<div class="card"><div class="klabel">Biến động ghi nhận</div><div class="kpi" id="kHistory">4</div><div class="small muted">Sự kiện minh họa</div></div>
+</div>
+<div class="grid2"><div class="panel"><h2>Phân bố hộ theo liên gia</h2><div id="liaisonSummary"></div></div><div class="panel"><h2>Thao tác nhanh</h2><div class="actions"><button class="primary" onclick="go('search')">Tra cứu CCCD demo</button><button class="secondary" onclick="openPerson()">Thêm nhân khẩu giả</button><button class="secondary" onclick="go('households')">Xem danh sách hộ</button></div><div class="notice">Không nhập CCCD thật vào bản thử nghiệm này. Hãy dùng mã demo như DEMO-1001.</div></div></div>
+</section>
+<section id="search" class="page">
+<h1>Tra cứu nhân khẩu theo mã định danh demo</h1><p class="muted">Bản thử nghiệm tìm theo mã giả lập. Kết quả cho biết hồ sơ cá nhân, hộ gia đình và các thành viên cùng hộ.</p>
+<div class="panel"><div class="searchbox"><input id="searchInput" placeholder="Nhập mã demo, ví dụ DEMO-1001" onkeydown="if(event.key==='Enter')searchPerson()"><button class="primary" onclick="searchPerson()">Tra cứu</button></div><div id="searchResult"></div></div>
+</section>
+<section id="households" class="page">
+<h1>Quản lý hộ gia đình</h1><p class="muted">Mỗi hộ thuộc một liên gia. Mã hộ là mã nội bộ, không dùng số CCCD làm mã hộ.</p>
+<div class="toolbar"><input id="houseFilter" placeholder="Lọc theo mã hộ, chủ hộ, địa chỉ..." oninput="renderHouses()"><button class="primary" onclick="openHouse()">+ Thêm hộ demo</button></div>
+<div class="tablewrap"><table><thead><tr><th>Mã hộ</th><th>Chủ hộ</th><th>Địa chỉ mẫu</th><th>Liên gia</th><th>Số thành viên</th><th></th></tr></thead><tbody id="houseRows"></tbody></table></div>
+</section>
+<section id="liaison" class="page">
+<h1>Quản lý liên gia</h1><p class="muted">Một liên gia quản lý nhiều hộ gia đình; có thể lọc để xem các hộ trực thuộc.</p>
+<div class="toolbar"><input id="liaisonFilter" placeholder="Tìm mã hoặc tên liên gia..." oninput="renderLiaisons()"><button class="primary" onclick="openLiaison()">+ Thêm liên gia demo</button></div><div id="liaisonCards" class="grid2"></div>
+</section>
+
+<section id="familytree" class="page">
+<h1>Sơ đồ gia đình theo liên gia</h1>
+<p class="muted">Hiển thị cấu trúc từng hộ theo dạng cây gia phả. Bản demo phân nhóm theo quan hệ đã khai báo với chủ hộ; quan hệ cha/mẹ cụ thể cần được xác minh trước khi lập cây nhiều thế hệ chính thức.</p>
+<div class="panel">
+<div class="tree-controls"><label for="treeLiaison"><b>Chọn liên gia:</b></label><select id="treeLiaison" onchange="renderFamilyTrees()"><option value="">Tất cả liên gia</option></select><input id="treeSearch" placeholder="Lọc mã hộ hoặc tên chủ hộ..." oninput="renderFamilyTrees()"></div>
+<div id="familyTrees" class="tree-list"></div>
+<div class="tree-legend"><span>Chủ hộ</span><span>Vợ/chồng</span><span>Con</span><span>Thành viên khác / quan hệ cần xác minh</span></div>
+</div>
+</section>
+
+<section id="people" class="page">
+<h1>Danh sách nhân khẩu</h1><p class="muted">Chỉ dùng tên, mã định danh và dữ liệu hoàn toàn giả lập.</p>
+<div class="toolbar"><input id="peopleFilter" placeholder="Tìm tên hoặc mã demo..." oninput="renderPeople()"><button class="primary" onclick="openPerson()">+ Thêm nhân khẩu demo</button></div>
+<div class="tablewrap"><table><thead><tr><th>Họ tên giả lập</th><th>Mã định danh demo</th><th>Ngày sinh</th><th>Quan hệ</th><th>Mã hộ</th><th></th></tr></thead><tbody id="peopleRows"></tbody></table></div>
+</section>
+<section id="history" class="page">
+<h1>Lịch sử biến động dân cư</h1><p class="muted">Thiết kế nghiệp vụ lưu sự kiện, thời điểm, người thực hiện và nội dung trước/sau. Bản demo chỉ lưu trong phiên trình duyệt.</p>
+<div class="toolbar"><select id="historyType" onchange="renderHistory()"><option value="">Tất cả loại biến động</option><option>Chuyển đến</option><option>Chuyển đi</option><option>Thay đổi thông tin</option><option>Tách hộ</option></select><button class="primary" onclick="openHistory()">+ Ghi biến động demo</button></div>
+<div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Loại biến động</th><th>Nhân khẩu</th><th>Hộ liên quan</th><th>Nội dung</th><th>Người ghi</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+</section>
+<section id="accounts" class="page">
+<h1>Tài khoản và phân quyền</h1><p class="muted">Mô hình phân quyền đề xuất. Chức năng đăng nhập thật chưa được bật trong bản prototype.</p>
+<div class="tablewrap"><table><thead><tr><th>Vai trò</th><th>Quyền nghiệp vụ</th><th>Giới hạn</th></tr></thead><tbody>
+<tr><td><strong>Quản trị viên</strong></td><td>Quản lý tài khoản, phân quyền, danh mục, cấu hình và xem nhật ký.</td><td>Không mặc nhiên được xem mọi dữ liệu nếu không có nhiệm vụ được giao.</td></tr>
+<tr><td><strong>Cán bộ nhập liệu</strong></td><td>Tạo/cập nhật hồ sơ, hộ, liên gia và ghi nhận biến động.</td><td>Chỉ thao tác trong phạm vi được phân công; sửa đổi phải có nhật ký.</td></tr>
+<tr><td><strong>Cán bộ tra cứu</strong></td><td>Tìm kiếm và xem các trường thông tin được phê duyệt.</td><td>Không thêm, sửa, xóa hoặc xuất dữ liệu nếu chưa được cấp quyền.</td></tr>
+</tbody></table></div>
+<div class="notice">Bản demo không có xác thực, không có phân quyền thực thi và không được dùng để quản lý dữ liệu dân cư thật.</div>
+</section>
+<section id="schema" class="page">
+<h1>Thiết kế cơ sở dữ liệu đề xuất</h1><p class="muted">Mô hình quan hệ ở mức thiết kế; khóa định danh nội bộ, lịch sử và phân quyền được tách riêng.</p>
+<div class="tablewrap"><table><thead><tr><th>Bảng</th><th>Trường chính</th><th>Mục đích</th></tr></thead><tbody>
+<tr><td><code>liaison_groups</code></td><td>id, code, name, manager_user_id, status</td><td>Danh mục liên gia.</td></tr>
+<tr><td><code>households</code></td><td>id, household_code, liaison_group_id, address, status</td><td>Hộ gia đình thuộc một liên gia.</td></tr>
+<tr><td><code>persons</code></td><td>id, full_name, date_of_birth, gender, identifier_ciphertext, status</td><td>Hồ sơ nhân khẩu; định danh phải được bảo vệ.</td></tr>
+<tr><td><code>household_memberships</code></td><td>id, person_id, household_id, relationship, valid_from, valid_to</td><td>Lịch sử một người thuộc hộ nào theo từng thời kỳ.</td></tr>
+<tr><td><code>residency_events</code></td><td>id, person_id, event_type, effective_date, before_data, after_data, created_by</td><td>Lịch sử biến động không ghi đè mất dấu vết.</td></tr>
+<tr><td><code>users</code></td><td>id, username, password_hash, status</td><td>Tài khoản người dùng.</td></tr>
+<tr><td><code>roles_permissions</code></td><td>role_id, permission_key</td><td>Vai trò và quyền chi tiết.</td></tr>
+<tr><td><code>audit_logs</code></td><td>id, user_id, action, target_id, timestamp</td><td>Nhật ký truy cập, tra cứu và thay đổi.</td></tr>
+</tbody></table></div>
+<div class="notice">Số định danh không nên lưu dạng văn bản thuần hoặc dùng làm khóa chính. Cần thiết kế cơ chế mã hóa, kiểm soát tra cứu và quản lý khóa trước khi vận hành thật.</div>
+</section>
+<footer>Prototype minh họa nghiệp vụ · Dữ liệu hoàn toàn giả · Không dùng cho quyết định hành chính hoặc quản lý dân cư thật.</footer>
+</main></div>
+<div class="modal" id="modal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="modalTitle">Thêm dữ liệu demo</h2><button class="secondary" onclick="closeModal()">Đóng</button></div><div id="modalBody"></div></div></div>
+<script>
+let liaisons=[
+{id:'LG-01',name:'Liên gia 01',manager:'Người phụ trách mẫu A'},
+{id:'LG-02',name:'Liên gia 02',manager:'Người phụ trách mẫu B'},
+{id:'LG-03',name:'Liên gia 03',manager:'Người phụ trách mẫu C'}];
+let houses=[
+{id:'HG-001',owner:'Nguyễn Văn An',address:'Địa chỉ mẫu 01',liaison:'LG-01'},
+{id:'HG-002',owner:'Trần Thị Bình',address:'Địa chỉ mẫu 02',liaison:'LG-01'},
+{id:'HG-003',owner:'Lê Văn Cường',address:'Địa chỉ mẫu 03',liaison:'LG-01'},
+{id:'HG-004',owner:'Phạm Thị Dung',address:'Địa chỉ mẫu 04',liaison:'LG-02'},
+{id:'HG-005',owner:'Hoàng Văn Em',address:'Địa chỉ mẫu 05',liaison:'LG-02'},
+{id:'HG-006',owner:'Đỗ Thị Giang',address:'Địa chỉ mẫu 06',liaison:'LG-02'},
+{id:'HG-007',owner:'Vũ Văn Hải',address:'Địa chỉ mẫu 07',liaison:'LG-03'},
+{id:'HG-008',owner:'Bùi Thị Hoa',address:'Địa chỉ mẫu 08',liaison:'LG-03'}];
+let people=[
+['P-001','Nguyễn Văn An','DEMO-1001','1978-03-12','Chủ hộ','HG-001'],
+['P-002','Trần Thị Mai','DEMO-1002','1981-07-21','Vợ','HG-001'],
+['P-003','Nguyễn Minh Khang','DEMO-1003','2005-11-09','Con','HG-001'],
+['P-004','Nguyễn Minh Anh','DEMO-1004','2010-02-18','Con','HG-001'],
+['P-005','Trần Thị Bình','DEMO-2001','1965-04-05','Chủ hộ','HG-002'],
+['P-006','Trần Văn Nam','DEMO-2002','1990-08-16','Con','HG-002'],
+['P-007','Lê Văn Cường','DEMO-3001','1972-09-30','Chủ hộ','HG-003'],
+['P-008','Phạm Thị Dung','DEMO-4001','1980-01-14','Chủ hộ','HG-004'],
+['P-009','Phạm Văn Long','DEMO-4002','2008-06-25','Con','HG-004'],
+['P-010','Hoàng Văn Em','DEMO-5001','1959-12-03','Chủ hộ','HG-005'],
+['P-011','Hoàng Thị Lan','DEMO-5002','1962-05-17','Vợ','HG-005'],
+['P-012','Đỗ Thị Giang','DEMO-6001','1985-10-11','Chủ hộ','HG-006'],
+['P-013','Đỗ Minh Đức','DEMO-6002','2012-04-22','Con','HG-006'],
+['P-014','Vũ Văn Hải','DEMO-7001','1975-02-08','Chủ hộ','HG-007'],
+['P-015','Vũ Thị Hạnh','DEMO-7002','1977-07-19','Vợ','HG-007'],
+['P-016','Bùi Thị Hoa','DEMO-8001','1988-03-27','Chủ hộ','HG-008'],
+['P-017','Bùi Văn Phúc','DEMO-8002','2014-09-13','Con','HG-008'],
+['P-018','Bùi Thị Ngọc','DEMO-8003','2017-12-01','Con','HG-008'],
+['P-019','Nguyễn Quốc Bảo','DEMO-1005','2001-01-06','Cháu','HG-001'],
+['P-020','Trần Văn Minh','DEMO-2003','1994-02-12','Con','HG-002'],
+['P-021','Lê Thị Thu','DEMO-3002','1974-06-03','Vợ','HG-003'],
+['P-022','Vũ Minh Quân','DEMO-7003','2004-08-28','Con','HG-007']];
+let events=[
+['2026-11-02','Chuyển đến','Nguyễn Quốc Bảo','HG-001','Bổ sung thành viên vào hộ (mẫu).','Cán bộ mẫu 01'],
+['2026-11-10','Thay đổi thông tin','Trần Văn Minh','HG-002','Cập nhật trường nghề nghiệp (mẫu).','Cán bộ mẫu 02'],
+['2026-11-18','Chuyển đi','Phạm Văn Long','HG-004','Ghi nhận chuyển đi (mẫu).','Cán bộ mẫu 01'],
+['2026-12-01','Tách hộ','Vũ Minh Quân','HG-007','Sự kiện tách hộ minh họa, chưa thay đổi dữ liệu hiện tại.','Cán bộ mẫu 03']];
+function $(id){return document.getElementById(id)}
+function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+function memberCount(h){return people.filter(p=>p[5]===h).length}
+function renderDashboard(){$('kHouses').textContent=houses.length;$('kPeople').textContent=people.length;$('kLiaison').textContent=liaisons.length;$('kHistory').textContent=events.length;$('liaisonSummary').innerHTML=liaisons.map(l=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${l.name}</b><span>${houses.filter(h=>h.liaison===l.id).length} hộ</span></div><div style="height:7px;background:#eaf0f8;border-radius:9px;margin-top:5px"><div style="height:7px;background:#3975d7;border-radius:9px;width:${houses.filter(h=>h.liaison===l.id).length/houses.length*100}%"></div></div></div>`).join('')}
+function renderHouses(){let q=($('houseFilter').value||'').toLowerCase();$('houseRows').innerHTML=houses.filter(h=>(h.id+h.owner+h.address+h.liaison).toLowerCase().includes(q)).map(h=>`<tr><td><b>${h.id}</b></td><td>${h.owner}</td><td>${h.address}</td><td>${h.liaison}</td><td>${memberCount(h.id)}</td><td><button class="secondary" onclick="showHouse('${h.id}')">Chi tiết</button></td></tr>`).join('')}
+function renderLiaisons(){let q=($('liaisonFilter').value||'').toLowerCase();$('liaisonCards').innerHTML=liaisons.filter(l=>(l.id+l.name+l.manager).toLowerCase().includes(q)).map(l=>`<div class="panel"><h2>${l.name} <span class="tag">${l.id}</span></h2><div class="muted small">Phụ trách: ${l.manager}</div><p><b>${houses.filter(h=>h.liaison===l.id).length}</b> hộ gia đình</p>${houses.filter(h=>h.liaison===l.id).map(h=>`<div class="person"><strong>${h.id} · ${h.owner}</strong><span class="muted small">${h.address} · ${memberCount(h.id)} thành viên</span></div>`).join('')}</div>`).join('')}
+
+function initTreeFilters(){
+let sel=$('treeLiaison'); if(!sel) return;
+let current=sel.value;
+sel.innerHTML='<option value="">Tất cả liên gia</option>'+liaisons.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
+if([...sel.options].some(o=>o.value===current)) sel.value=current;
+}
+function renderFamilyTrees(){
+if(!$('familyTrees')) return;
+initTreeFilters();
+let chosen=$('treeLiaison').value, q=($('treeSearch').value||'').toLowerCase();
+let filtered=houses.filter(h=>(!chosen||h.liaison===chosen)&&(h.id+h.owner+h.address).toLowerCase().includes(q));
+$('familyTrees').innerHTML=filtered.map(h=>{
+let fam=people.filter(p=>p[5]===h.id);
+let head=fam.find(p=>p[4]==='Chủ hộ')||fam[0];
+if(!head) return '';
+let spouses=fam.filter(p=>p[4]==='Vợ'||p[4]==='Chồng');
+let children=fam.filter(p=>p[4]==='Con');
+let grandchildren=fam.filter(p=>p[4]==='Cháu');
+let other=fam.filter(p=>p!==head&&!spouses.includes(p)&&!children.includes(p)&&!grandchildren.includes(p));
+let liaison=liaisons.find(l=>l.id===h.liaison);
+let node=(p,cls)=>`<div class="tree-node ${cls}"><b>${p[1]}</b><small>${p[4]} · ${p[3]}</small><small>${p[2]}</small></div>`;
+let couple=`<div class="tree-couple">${node(head,'head')}${spouses.map(p=>node(p,'spouse')).join('')}</div>`;
+let descendants=[...children.map(p=>({p,cls:'child'})),...grandchildren.map(p=>({p,cls:'other'})),...other.map(p=>({p,cls:'other'}))];
+let branches=descendants.length?`<div class="tree-children">${descendants.map(x=>`<div class="tree-branch">${node(x.p,x.cls)}</div>`).join('')}</div>`:'<div class="muted small" style="padding:12px">Chưa có thành viên khác được khai báo.</div>';
+return `<article class="tree-house"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><h2>${h.id} · ${h.owner}</h2><div class="muted small">${h.address}</div></div><span class="tag">${liaison?liaison.name:h.liaison}</span></div><div class="tree-canvas">${couple}${branches}</div><div class="muted small">Tổng ${fam.length} thành viên · <button class="secondary" onclick="go('households');showHouse('${h.id}')">Xem hộ</button></div></article>`;
+}).join('')||'<div class="notice">Không có hộ gia đình phù hợp với bộ lọc.</div>';
+}
+
+function renderPeople(){let q=($('peopleFilter').value||'').toLowerCase();$('peopleRows').innerHTML=people.filter(p=>(p[1]+p[2]+p[5]).toLowerCase().includes(q)).map(p=>`<tr><td><b>${p[1]}</b></td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td><td><button class="secondary" onclick="showPerson('${p[0]}')">Hồ sơ</button></td></tr>`).join('')}
+function renderHistory(){let t=$('historyType').value;$('historyRows').innerHTML=events.filter(e=>!t||e[1]===t).map(e=>`<tr>${e.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
+function searchPerson(){let q=$('searchInput').value.trim().toUpperCase();let p=people.find(x=>x[2]===q);if(!p){$('searchResult').innerHTML='<div class="notice">Không tìm thấy mã demo này. Hãy thử DEMO-1001 hoặc DEMO-2001.</div>';return}let h=houses.find(x=>x.id===p[5]);let l=liaisons.find(x=>x.id===h.liaison);let family=people.filter(x=>x[5]===h.id);$('searchResult').innerHTML=`<div style="margin-top:16px"><span class="tag">Đã tìm thấy hồ sơ demo</span><div class="grid2" style="margin-top:12px"><div class="person"><div class="muted small">Nhân khẩu được tra cứu</div><h2 style="margin:5px 0">${p[1]}</h2><div>Mã demo: <b>${p[2]}</b></div><div>Ngày sinh: ${p[3]}</div><div>Quan hệ: ${p[4]}</div></div><div class="person"><div class="muted small">Thông tin hộ</div><h2 style="margin:5px 0">${h.id}</h2><div>Chủ hộ: <b>${h.owner}</b></div><div>Địa chỉ: ${h.address}</div><div>Liên gia: <b>${l.name}</b></div></div></div><h2>Thành viên cùng hộ (${family.length})</h2>${family.map(x=>`<div class="person"><strong>${x[1]}</strong><span class="muted small">${x[4]} · ${x[3]} · ${x[2]}</span></div>`).join('')}</div>`}
+function showHouse(id){let h=houses.find(x=>x.id===id);let family=people.filter(p=>p[5]===id);alert(`${h.id} – ${h.owner}\n${h.address}\nLiên gia: ${h.liaison}\nThành viên:\n`+family.map(p=>p[1]+' ('+p[4]+')').join('\n'))}
+function showPerson(id){let p=people.find(x=>x[0]===id);$('searchInput').value=p[2];go('search');searchPerson()}
+function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+function openPerson(){modal('Thêm nhân khẩu giả lập',`<div class="notice">Chỉ nhập dữ liệu giả trong bản thử nghiệm.</div><div class="formgrid"><div class="field"><label>Họ tên giả</label><input id="fName" placeholder="Ví dụ: Nguyễn Văn Mẫu"></div><div class="field"><label>Mã demo</label><input id="fCode" placeholder="DEMO-9001"></div><div class="field"><label>Ngày sinh</label><input id="fDob" type="date"></div><div class="field"><label>Quan hệ với chủ hộ</label><input id="fRel" placeholder="Ví dụ: Con"></div><div class="field full"><label>Hộ gia đình</label><select id="fHouse">${houses.map(h=>`<option value="${h.id}">${h.id} – ${h.owner}</option>`).join('')}</select></div></div><p><button class="primary" onclick="savePerson()">Lưu dữ liệu demo</button></p>`)}
+function savePerson(){let n=$('fName').value.trim(),c=$('fCode').value.trim().toUpperCase(),d=$('fDob').value,r=$('fRel').value.trim(),h=$('fHouse').value;if(!n||!c||!d||!r){alert('Vui lòng điền đủ thông tin.');return}if(people.some(p=>p[2]===c)){alert('Mã demo đã tồn tại.');return}people.push(['P-'+String(people.length+1).padStart(3,'0'),n,c,d,r,h]);let hh=houses.find(x=>x.id===h);if(r==='Chủ hộ')hh.owner=n;events.unshift([new Date().toISOString().slice(0,10),'Thay đổi thông tin',n,h,'Tạo hồ sơ nhân khẩu demo.','Người dùng demo']);closeModal();refresh()}
+function openHouse(){modal('Thêm hộ gia đình giả lập',`<div class="notice">Địa chỉ chỉ là dữ liệu minh họa.</div><div class="formgrid"><div class="field"><label>Mã hộ</label><input id="hCode" placeholder="HG-009"></div><div class="field"><label>Chủ hộ</label><input id="hOwner" placeholder="Tên giả lập"></div><div class="field full"><label>Địa chỉ mẫu</label><input id="hAddr" placeholder="Địa chỉ mẫu 09"></div><div class="field full"><label>Liên gia</label><select id="hLiaison">${liaisons.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}</select></div></div><p><button class="primary" onclick="saveHouse()">Lưu hộ demo</button></p>`)}
+function saveHouse(){let id=$('hCode').value.trim().toUpperCase(),o=$('hOwner').value.trim(),a=$('hAddr').value.trim(),l=$('hLiaison').value;if(!id||!o||!a){alert('Vui lòng điền đủ thông tin.');return}if(houses.some(h=>h.id===id)){alert('Mã hộ đã tồn tại.');return}houses.push({id,owner:o,address:a,liaison:l});closeModal();refresh()}
+function openLiaison(){modal('Thêm liên gia giả lập',`<div class="formgrid"><div class="field"><label>Mã liên gia</label><input id="lCode" placeholder="LG-04"></div><div class="field"><label>Tên liên gia</label><input id="lName" placeholder="Liên gia 04"></div><div class="field full"><label>Người phụ trách mẫu</label><input id="lManager" placeholder="Người phụ trách mẫu D"></div></div><p><button class="primary" onclick="saveLiaison()">Lưu liên gia demo</button></p>`)}
+function saveLiaison(){let id=$('lCode').value.trim().toUpperCase(),n=$('lName').value.trim(),m=$('lManager').value.trim();if(!id||!n||!m){alert('Vui lòng điền đủ thông tin.');return}if(liaisons.some(l=>l.id===id)){alert('Mã liên gia đã tồn tại.');return}liaisons.push({id,name:n,manager:m});closeModal();refresh()}
+function openHistory(){modal('Ghi nhận biến động giả lập',`<div class="formgrid"><div class="field"><label>Ngày hiệu lực</label><input id="eDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>Loại biến động</label><select id="eType"><option>Chuyển đến</option><option>Chuyển đi</option><option>Thay đổi thông tin</option><option>Tách hộ</option></select></div><div class="field"><label>Nhân khẩu</label><select id="ePerson">${people.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></div><div class="field"><label>Hộ liên quan</label><select id="eHouse">${houses.map(h=>`<option>${h.id}</option>`).join('')}</select></div><div class="field full"><label>Nội dung</label><textarea id="eNote" rows="3" placeholder="Mô tả sự kiện giả lập"></textarea></div></div><p><button class="primary" onclick="saveHistory()">Lưu biến động demo</button></p>`)}
+function saveHistory(){let p=people.find(x=>x[0]===$('ePerson').value);let d=$('eDate').value,t=$('eType').value,h=$('eHouse').value,n=$('eNote').value.trim();if(!d||!n){alert('Vui lòng nhập ngày và nội dung.');return}events.unshift([d,t,p[1],h,n,'Người dùng demo']);closeModal();refresh()}
+function refresh(){renderDashboard();renderHouses();renderLiaisons();renderPeople();renderHistory();initTreeFilters();renderFamilyTrees()}
+refresh();
+</script></body></html>
