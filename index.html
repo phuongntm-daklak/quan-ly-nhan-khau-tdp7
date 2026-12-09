@@ -1,237 +1,1234 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản lý nhân khẩu – TDP 7 | Bản thử nghiệm</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Quản lý nhân khẩu – Tổ dân phố 7</title>
+<!-- Thư viện đọc/ghi Excel (SheetJS). Nếu không có Internet, ứng dụng vẫn nhập/xuất được file CSV. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 <style>
-:root{--navy:#173b69;--blue:#2563eb;--bg:#f3f6fb;--line:#e3e9f2;--muted:#64748b;--green:#15803d;--red:#b91c1c}
-*{box-sizing:border-box}body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:#172033}
-header{background:var(--navy);color:white;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font-weight:750;font-size:16px}.sub{font-size:12px;color:#d7e5f6;margin-top:2px}.demo{background:#fff2cc;color:#805b00;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:700}
-.shell{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 62px)}nav{background:white;border-right:1px solid var(--line);padding:16px 10px}
-nav button{width:100%;border:0;background:transparent;text-align:left;padding:11px 12px;border-radius:9px;color:#334155;margin:2px 0;cursor:pointer;font-weight:550}
-nav button.active,nav button:hover{background:#eaf1ff;color:#174ea6}.navtitle{font-size:11px;color:#94a3b8;padding:12px 12px 5px;text-transform:uppercase;letter-spacing:.07em}
-main{padding:24px;max-width:1400px;width:100%;margin:auto}.page{display:none}.page.active{display:block}
-h1{font-size:23px;margin:0 0 5px}h2{font-size:17px;margin:0 0 13px}.muted{color:var(--muted)}.small{font-size:12px}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:20px 0}
-.card,.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:17px;box-shadow:0 2px 8px #173b6908}
-.kpi{font-size:27px;font-weight:750;margin:7px 0 2px}.klabel{color:var(--muted);font-size:12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0;align-items:center}
-input,select,textarea{font:inherit;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;background:white;color:#172033;min-width:0}
-input:focus,select:focus,textarea:focus{outline:2px solid #bfdbfe;border-color:var(--blue)}
-button.primary,.btn{border:0;background:var(--blue);color:white;border-radius:8px;padding:9px 13px;cursor:pointer;font-weight:650}
-button.secondary{border:1px solid #cbd5e1;background:white;color:#334155;border-radius:8px;padding:9px 13px;cursor:pointer}
-table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:#64748b;background:#f8fafc}
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;background:white}
-.tag{display:inline-block;padding:3px 8px;border-radius:20px;background:#eaf1ff;color:#1d4ed8;font-size:11px;font-weight:650}
-.notice{padding:12px 14px;border-radius:9px;background:#fff7e6;border:1px solid #f5d58a;color:#795500;margin:13px 0}
-.success{background:#ecfdf3;border-color:#bbf7d0;color:#166534}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-.searchbox{display:flex;gap:8px}.searchbox input{flex:1}
-.person{padding:12px;border:1px solid var(--line);border-radius:9px;margin:8px 0;background:#fff}
-.person strong{display:block}.actions{display:flex;gap:7px;flex-wrap:wrap}
-.modal{display:none;position:fixed;inset:0;background:#0f172a88;z-index:5;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{background:white;border-radius:14px;padding:20px;width:min(650px,100%);max-height:90vh;overflow:auto}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:#475569;font-weight:650}.field.full{grid-column:1/-1}
-footer{padding:16px;color:#64748b;font-size:11px;text-align:center}
+:root{--pri:#0b5394;--pri-d:#073b6a;--pri-l:#e7f0fa;--red:#c62828;--red-l:#fdecec;--bg:#f2f4f7;--card:#fff;--text:#1b2532;--muted:#5d6978;--line:#dbe2ea;--ok:#2e7d32;--ok-l:#e8f5e9;--warn:#9a5b00;--warn-l:#fff4e0;--hl:#fff7c2;--rad:10px}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--text);background:var(--bg)}
+a{color:var(--pri)}
+h1,h2,h3{margin:0 0 .5rem;line-height:1.25}
+h2{font-size:1.35rem}
+h3{font-size:1.08rem}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri);outline-offset:-1px;border-color:var(--pri)}
+label{display:block}
+label>span{display:block;font-size:.85rem;color:var(--muted);margin-bottom:.2rem}
+.req{color:var(--red);font-style:normal}
+.btn{display:inline-flex;align-items:center;gap:.4rem;justify-content:center;padding:.5rem .9rem;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--text)}
+.btn:hover{background:#f6f8fb}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.primary:hover{background:var(--pri-d)}
+.btn.danger{color:var(--red);border-color:#efc4c4}
+.btn.danger:hover{background:var(--red-l)}
+.btn.sm{padding:.25rem .55rem;font-size:.85rem}
+.btn.block{width:100%}
+.btn:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;color:var(--pri);cursor:pointer;padding:0;text-decoration:underline}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.err{color:var(--red);font-size:.9rem;min-height:1.2em;margin:.4rem 0}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.spacer{flex:1}
 
-.tree-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
-.tree-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-.tree-house{background:white;border:1px solid var(--line);border-radius:13px;padding:16px;overflow:auto}
-.tree-house h2{margin-bottom:4px}.tree-canvas{min-width:250px;padding:14px 4px 4px;text-align:center}
-.tree-node{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:118px;max-width:180px;padding:10px 12px;border:1px solid #b9c9df;border-radius:10px;background:#f8fbff;margin:5px;vertical-align:top}
-.tree-node.head{background:#eaf1ff;border-color:#8eb2ef}.tree-node.spouse{background:#fff5f7;border-color:#f0b7c5}.tree-node.child{background:#f0fdf4;border-color:#a7dfb8}.tree-node.other{background:#fff9e9;border-color:#ecd28b}
-.tree-node b{font-size:12px}.tree-node small{font-size:10px;color:#64748b;margin-top:3px}
-.tree-couple{display:flex;justify-content:center;align-items:center;gap:5px;position:relative;padding-bottom:18px}
-.tree-couple:after{content:"";position:absolute;bottom:0;left:50%;height:18px;border-left:2px solid #b7c5d8}
-.tree-children{position:relative;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding-top:16px}
-.tree-children:before{content:"";position:absolute;top:0;left:12%;right:12%;border-top:2px solid #b7c5d8}
-.tree-branch{position:relative;display:flex;flex-direction:column;align-items:center;min-width:100px;padding-top:10px}
-.tree-branch:before{content:"";position:absolute;top:0;height:10px;border-left:2px solid #b7c5d8}
-.tree-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;color:#64748b;font-size:11px}
-.tree-legend span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:#eaf1ff;border:1px solid #8eb2ef;margin-right:5px}
-.tree-legend span:nth-child(2):before{background:#fff5f7;border-color:#f0b7c5}.tree-legend span:nth-child(3):before{background:#f0fdf4;border-color:#a7dfb8}.tree-legend span:nth-child(4):before{background:#fff9e9;border-color:#ecd28b}
+/* Đăng nhập */
+.auth{min-height:100vh;display:grid;place-items:center;padding:1.2rem;background:linear-gradient(160deg,#0b5394 0%,#073b6a 55%,#062c50 100%)}
+.auth-card{width:100%;max-width:420px;background:#fff;border-radius:14px;padding:1.6rem;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.auth-card form>label{margin-bottom:.75rem}
+.brand{display:flex;gap:.8rem;align-items:center;margin-bottom:1.2rem}
+.brand h1{font-size:1.25rem;margin:0}
+.brand p{margin:0;color:var(--muted);font-size:.9rem}
+.logo{flex:none;width:46px;height:46px;border-radius:12px;background:var(--red);display:grid;place-items:center;color:#ffd54f}
+.logo svg{width:26px;height:26px}
+.divider{display:flex;align-items:center;gap:.6rem;color:var(--muted);font-size:.85rem;margin:1rem 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:var(--line)}
+details.more{margin-top:1rem;font-size:.9rem}
+details.more summary{cursor:pointer;color:var(--muted)}
+details.more .row{margin-top:.6rem}
+.note{font-size:.82rem;color:var(--muted);margin:.9rem 0 0}
 
-@media(max-width:800px){.shell{grid-template-columns:1fr}nav{display:flex;overflow:auto;border-right:0;border-bottom:1px solid var(--line);padding:7px}nav button{white-space:nowrap;width:auto}.navtitle{display:none}main{padding:16px}.cards{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media(max-width:480px){header{padding:12px 14px}.cards{gap:8px}.card{padding:12px}.kpi{font-size:23px}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.searchbox{flex-direction:column}}
-</style></head>
+/* Khung chính */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.8rem;padding:.55rem 1rem;background:var(--pri);color:#fff}
+.top .logo{width:36px;height:36px;border-radius:9px}
+.top .logo svg{width:20px;height:20px}
+.top b{display:block;font-size:1rem}
+.top small{opacity:.8;font-size:.78rem}
+.who{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:.9rem}
+.who .badge{background:rgba(255,255,255,.18);padding:.1rem .5rem;border-radius:20px;font-size:.75rem}
+.who .btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.45)}
+.who .btn:hover{background:rgba(255,255,255,.12)}
+.layout{display:flex;min-height:calc(100vh - 52px)}
+.side{width:215px;flex:none;background:#fff;border-right:1px solid var(--line);padding:.8rem .5rem}
+.side a{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:8px;color:var(--text);text-decoration:none;margin-bottom:2px}
+.side a:hover{background:#f3f6fa}
+.side a.on{background:var(--pri-l);color:var(--pri);font-weight:600}
+.side svg{width:18px;height:18px;flex:none}
+main{flex:1;min-width:0;padding:1.2rem 1.4rem 3rem}
+.page-head{display:flex;align-items:flex-start;gap:.8rem;flex-wrap:wrap;margin-bottom:1rem}
+.page-head h2{margin:0}
+.crumb{font-size:.88rem;color:var(--muted);margin-bottom:.3rem}
+.crumb a{text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:1rem 1.1rem;margin-bottom:1rem}
+.card>h3{display:flex;align-items:center;gap:.5rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.8rem;margin-bottom:1rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:.9rem 1rem}
+.stat .n{font-size:1.8rem;font-weight:700;color:var(--pri);line-height:1.1}
+.stat .l{color:var(--muted);font-size:.88rem}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.lg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.8rem}
+.lg-card{display:block;text-align:left;background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:1rem;cursor:pointer;transition:.15s;width:100%}
+.lg-card:hover{border-color:var(--pri);box-shadow:0 4px 14px rgba(11,83,148,.12);transform:translateY(-1px)}
+.lg-card .t{font-weight:700;font-size:1.05rem;color:var(--pri)}
+.lg-card .s{color:var(--muted);font-size:.85rem;margin:.15rem 0 .6rem;min-height:1.3em}
+.lg-card .nums{display:flex;gap:1rem;font-size:.9rem}
+.lg-card .nums b{font-size:1.15rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--rad);background:#fff}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{padding:.55rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:#f7f9fc;font-weight:600;font-size:.83rem;color:var(--muted);white-space:nowrap;position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f4f8fd}
+tr.hl td{background:var(--hl)!important}
+td.num,th.num{text-align:right}
+td.nowrap{white-space:nowrap}
+.tag{display:inline-block;padding:.05rem .45rem;border-radius:20px;font-size:.78rem;background:#eef2f6;color:var(--muted);white-space:nowrap}
+.tag.chu{background:var(--pri-l);color:var(--pri);font-weight:600}
+.tag.tt{background:var(--ok-l);color:var(--ok)}
+.tag.tamtru{background:var(--warn-l);color:var(--warn)}
+.tag.tamvang{background:var(--red-l);color:var(--red)}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem 1.2rem}
+.info div>span{display:block;font-size:.8rem;color:var(--muted)}
+.info div>b{font-weight:600;word-break:break-word}
+.bars .b{display:grid;grid-template-columns:120px 1fr 48px;gap:.6rem;align-items:center;margin:.35rem 0;font-size:.9rem}
+.bars .track{height:12px;background:#eef2f6;border-radius:6px;overflow:hidden}
+.bars .fill{height:100%;background:var(--pri);border-radius:6px}
+.empty{text-align:center;padding:2.2rem 1rem;color:var(--muted)}
+.empty svg{width:48px;height:48px;opacity:.4}
+.search-big{display:flex;gap:.6rem}
+.search-big input{font-size:1.15rem;padding:.8rem 1rem}
+.alert{padding:.7rem .9rem;border-radius:8px;margin-bottom:1rem;font-size:.92rem}
+.alert.warn{background:var(--warn-l);color:#6b4000;border:1px solid #f3d49c}
+.alert.ok{background:var(--ok-l);color:#1b5e20;border:1px solid #b9dfbb}
+.alert.info{background:var(--pri-l);color:var(--pri-d);border:1px solid #c5d9ef}
+.alert ul{margin:.3rem 0 0;padding-left:1.2rem}
+.drop{border:2px dashed #b9c6d4;border-radius:var(--rad);padding:2rem 1rem;text-align:center;background:#fafcfe;cursor:pointer}
+.drop.over{border-color:var(--pri);background:var(--pri-l)}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.6rem}
+.radio{display:flex;gap:.5rem;align-items:flex-start;padding:.6rem .8rem;border:1px solid var(--line);border-radius:8px;cursor:pointer;margin-bottom:.5rem}
+.radio input{width:auto;margin-top:.25rem}
+.actions-cell{white-space:nowrap;text-align:right}
+
+/* Hộp thoại */
+.modal-bg{position:fixed;inset:0;z-index:100;background:rgba(15,25,40,.5);display:grid;place-items:center;padding:1rem;overflow:auto}
+.modal{background:#fff;border-radius:12px;width:100%;max-width:460px;padding:1.2rem 1.3rem;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.modal.wide{max-width:720px}
+.mform .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.mform .grid2 .full{grid-column:1/-1}
+.modal .actions{display:flex;justify-content:flex-end;gap:.5rem;margin-top:.6rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);z-index:200;background:#1b2532;color:#fff;padding:.65rem 1rem;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:.92rem;max-width:90vw}
+.toast.err{background:var(--red)}
+.busy{position:fixed;inset:0;z-index:300;background:rgba(255,255,255,.6);display:grid;place-items:center;font-weight:600;color:var(--pri)}
+.print-only{display:none}
+
+@media (max-width:820px){
+  .layout{flex-direction:column}
+  .side{width:auto;display:flex;overflow-x:auto;padding:.4rem;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:52px;z-index:15}
+  .side a{white-space:nowrap;margin:0 2px;padding:.45rem .65rem;font-size:.9rem}
+  main{padding:1rem .8rem 3rem}
+  .grid-2,.mform .grid2{grid-template-columns:1fr}
+  .who .name{display:none}
+  .bars .b{grid-template-columns:90px 1fr 40px}
+}
+@media print{
+  .top,.side,.no-print,.toast{display:none!important}
+  body{background:#fff}
+  main{padding:0}
+  .card,.tbl-wrap{border:0;padding:0}
+  .print-only{display:block}
+  th{position:static}
+  table{font-size:11px}
+}
+</style>
+</head>
 <body>
-<header><div><div class="brand">QUẢN LÝ NHÂN KHẨU · TỔ DÂN PHỐ 7</div><div class="sub">Phường Tân Lập · Tỉnh Đắk Lắk</div></div><span class="demo">BẢN THỬ NGHIỆM · DỮ LIỆU GIẢ</span></header>
-<div class="shell">
-<nav>
-<div class="navtitle">Nghiệp vụ</div>
-<button class="active" data-page="dashboard">▦ Tổng quan</button>
-<button data-page="search">⌕ Tra cứu nhân khẩu</button>
-<button data-page="households">⌂ Hộ gia đình</button>
-<button data-page="liaison">⇄ Liên gia</button>
-<button data-page="familytree">♧ Sơ đồ gia đình</button>
-<button data-page="people">♙ Nhân khẩu</button>
-<button data-page="history">◷ Biến động dân cư</button>
-<div class="navtitle">Hệ thống</div>
-<button data-page="accounts">⚙ Tài khoản & phân quyền</button>
-<button data-page="schema">▤ Thiết kế dữ liệu</button>
-</nav>
-<main>
-<section id="dashboard" class="page active">
-<h1>Tổng quan dân cư</h1><div class="muted">Số liệu minh họa từ bộ dữ liệu giả lập; không phản ánh dân số thực tế.</div>
-<div class="cards">
-<div class="card"><div class="klabel">Hộ gia đình</div><div class="kpi" id="kHouses">8</div><div class="small muted">Trong các liên gia mẫu</div></div>
-<div class="card"><div class="klabel">Nhân khẩu</div><div class="kpi" id="kPeople">22</div><div class="small muted">Hồ sơ giả lập</div></div>
-<div class="card"><div class="klabel">Liên gia</div><div class="kpi" id="kLiaison">3</div><div class="small muted">Mã LG-01 đến LG-03</div></div>
-<div class="card"><div class="klabel">Biến động ghi nhận</div><div class="kpi" id="kHistory">4</div><div class="small muted">Sự kiện minh họa</div></div>
-</div>
-<div class="grid2"><div class="panel"><h2>Phân bố hộ theo liên gia</h2><div id="liaisonSummary"></div></div><div class="panel"><h2>Thao tác nhanh</h2><div class="actions"><button class="primary" onclick="go('search')">Tra cứu CCCD demo</button><button class="secondary" onclick="openPerson()">Thêm nhân khẩu giả</button><button class="secondary" onclick="go('households')">Xem danh sách hộ</button></div><div class="notice">Không nhập CCCD thật vào bản thử nghiệm này. Hãy dùng mã demo như DEMO-1001.</div></div></div>
-</section>
-<section id="search" class="page">
-<h1>Tra cứu nhân khẩu theo mã định danh demo</h1><p class="muted">Bản thử nghiệm tìm theo mã giả lập. Kết quả cho biết hồ sơ cá nhân, hộ gia đình và các thành viên cùng hộ.</p>
-<div class="panel"><div class="searchbox"><input id="searchInput" placeholder="Nhập mã demo, ví dụ DEMO-1001" onkeydown="if(event.key==='Enter')searchPerson()"><button class="primary" onclick="searchPerson()">Tra cứu</button></div><div id="searchResult"></div></div>
-</section>
-<section id="households" class="page">
-<h1>Quản lý hộ gia đình</h1><p class="muted">Mỗi hộ thuộc một liên gia. Mã hộ là mã nội bộ, không dùng số CCCD làm mã hộ.</p>
-<div class="toolbar"><input id="houseFilter" placeholder="Lọc theo mã hộ, chủ hộ, địa chỉ..." oninput="renderHouses()"><button class="primary" onclick="openHouse()">+ Thêm hộ demo</button></div>
-<div class="tablewrap"><table><thead><tr><th>Mã hộ</th><th>Chủ hộ</th><th>Địa chỉ mẫu</th><th>Liên gia</th><th>Số thành viên</th><th></th></tr></thead><tbody id="houseRows"></tbody></table></div>
-</section>
-<section id="liaison" class="page">
-<h1>Quản lý liên gia</h1><p class="muted">Một liên gia quản lý nhiều hộ gia đình; có thể lọc để xem các hộ trực thuộc.</p>
-<div class="toolbar"><input id="liaisonFilter" placeholder="Tìm mã hoặc tên liên gia..." oninput="renderLiaisons()"><button class="primary" onclick="openLiaison()">+ Thêm liên gia demo</button></div><div id="liaisonCards" class="grid2"></div>
-</section>
-
-<section id="familytree" class="page">
-<h1>Sơ đồ gia đình theo liên gia</h1>
-<p class="muted">Hiển thị cấu trúc từng hộ theo dạng cây gia phả. Bản demo phân nhóm theo quan hệ đã khai báo với chủ hộ; quan hệ cha/mẹ cụ thể cần được xác minh trước khi lập cây nhiều thế hệ chính thức.</p>
-<div class="panel">
-<div class="tree-controls"><label for="treeLiaison"><b>Chọn liên gia:</b></label><select id="treeLiaison" onchange="renderFamilyTrees()"><option value="">Tất cả liên gia</option></select><input id="treeSearch" placeholder="Lọc mã hộ hoặc tên chủ hộ..." oninput="renderFamilyTrees()"></div>
-<div id="familyTrees" class="tree-list"></div>
-<div class="tree-legend"><span>Chủ hộ</span><span>Vợ/chồng</span><span>Con</span><span>Thành viên khác / quan hệ cần xác minh</span></div>
-</div>
-</section>
-
-<section id="people" class="page">
-<h1>Danh sách nhân khẩu</h1><p class="muted">Chỉ dùng tên, mã định danh và dữ liệu hoàn toàn giả lập.</p>
-<div class="toolbar"><input id="peopleFilter" placeholder="Tìm tên hoặc mã demo..." oninput="renderPeople()"><button class="primary" onclick="openPerson()">+ Thêm nhân khẩu demo</button></div>
-<div class="tablewrap"><table><thead><tr><th>Họ tên giả lập</th><th>Mã định danh demo</th><th>Ngày sinh</th><th>Quan hệ</th><th>Mã hộ</th><th></th></tr></thead><tbody id="peopleRows"></tbody></table></div>
-</section>
-<section id="history" class="page">
-<h1>Lịch sử biến động dân cư</h1><p class="muted">Thiết kế nghiệp vụ lưu sự kiện, thời điểm, người thực hiện và nội dung trước/sau. Bản demo chỉ lưu trong phiên trình duyệt.</p>
-<div class="toolbar"><select id="historyType" onchange="renderHistory()"><option value="">Tất cả loại biến động</option><option>Chuyển đến</option><option>Chuyển đi</option><option>Thay đổi thông tin</option><option>Tách hộ</option></select><button class="primary" onclick="openHistory()">+ Ghi biến động demo</button></div>
-<div class="tablewrap"><table><thead><tr><th>Ngày</th><th>Loại biến động</th><th>Nhân khẩu</th><th>Hộ liên quan</th><th>Nội dung</th><th>Người ghi</th></tr></thead><tbody id="historyRows"></tbody></table></div>
-</section>
-<section id="accounts" class="page">
-<h1>Tài khoản và phân quyền</h1><p class="muted">Mô hình phân quyền đề xuất. Chức năng đăng nhập thật chưa được bật trong bản prototype.</p>
-<div class="tablewrap"><table><thead><tr><th>Vai trò</th><th>Quyền nghiệp vụ</th><th>Giới hạn</th></tr></thead><tbody>
-<tr><td><strong>Quản trị viên</strong></td><td>Quản lý tài khoản, phân quyền, danh mục, cấu hình và xem nhật ký.</td><td>Không mặc nhiên được xem mọi dữ liệu nếu không có nhiệm vụ được giao.</td></tr>
-<tr><td><strong>Cán bộ nhập liệu</strong></td><td>Tạo/cập nhật hồ sơ, hộ, liên gia và ghi nhận biến động.</td><td>Chỉ thao tác trong phạm vi được phân công; sửa đổi phải có nhật ký.</td></tr>
-<tr><td><strong>Cán bộ tra cứu</strong></td><td>Tìm kiếm và xem các trường thông tin được phê duyệt.</td><td>Không thêm, sửa, xóa hoặc xuất dữ liệu nếu chưa được cấp quyền.</td></tr>
-</tbody></table></div>
-<div class="notice">Bản demo không có xác thực, không có phân quyền thực thi và không được dùng để quản lý dữ liệu dân cư thật.</div>
-</section>
-<section id="schema" class="page">
-<h1>Thiết kế cơ sở dữ liệu đề xuất</h1><p class="muted">Mô hình quan hệ ở mức thiết kế; khóa định danh nội bộ, lịch sử và phân quyền được tách riêng.</p>
-<div class="tablewrap"><table><thead><tr><th>Bảng</th><th>Trường chính</th><th>Mục đích</th></tr></thead><tbody>
-<tr><td><code>liaison_groups</code></td><td>id, code, name, manager_user_id, status</td><td>Danh mục liên gia.</td></tr>
-<tr><td><code>households</code></td><td>id, household_code, liaison_group_id, address, status</td><td>Hộ gia đình thuộc một liên gia.</td></tr>
-<tr><td><code>persons</code></td><td>id, full_name, date_of_birth, gender, identifier_ciphertext, status</td><td>Hồ sơ nhân khẩu; định danh phải được bảo vệ.</td></tr>
-<tr><td><code>household_memberships</code></td><td>id, person_id, household_id, relationship, valid_from, valid_to</td><td>Lịch sử một người thuộc hộ nào theo từng thời kỳ.</td></tr>
-<tr><td><code>residency_events</code></td><td>id, person_id, event_type, effective_date, before_data, after_data, created_by</td><td>Lịch sử biến động không ghi đè mất dấu vết.</td></tr>
-<tr><td><code>users</code></td><td>id, username, password_hash, status</td><td>Tài khoản người dùng.</td></tr>
-<tr><td><code>roles_permissions</code></td><td>role_id, permission_key</td><td>Vai trò và quyền chi tiết.</td></tr>
-<tr><td><code>audit_logs</code></td><td>id, user_id, action, target_id, timestamp</td><td>Nhật ký truy cập, tra cứu và thay đổi.</td></tr>
-</tbody></table></div>
-<div class="notice">Số định danh không nên lưu dạng văn bản thuần hoặc dùng làm khóa chính. Cần thiết kế cơ chế mã hóa, kiểm soát tra cứu và quản lý khóa trước khi vận hành thật.</div>
-</section>
-<footer>Prototype minh họa nghiệp vụ · Dữ liệu hoàn toàn giả · Không dùng cho quyết định hành chính hoặc quản lý dân cư thật.</footer>
-</main></div>
-<div class="modal" id="modal"><div class="dialog"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="modalTitle">Thêm dữ liệu demo</h2><button class="secondary" onclick="closeModal()">Đóng</button></div><div id="modalBody"></div></div></div>
+<div id="app"></div>
 <script>
-let liaisons=[
-{id:'LG-01',name:'Liên gia 01',manager:'Người phụ trách mẫu A'},
-{id:'LG-02',name:'Liên gia 02',manager:'Người phụ trách mẫu B'},
-{id:'LG-03',name:'Liên gia 03',manager:'Người phụ trách mẫu C'}];
-let houses=[
-{id:'HG-001',owner:'Nguyễn Văn An',address:'Địa chỉ mẫu 01',liaison:'LG-01'},
-{id:'HG-002',owner:'Trần Thị Bình',address:'Địa chỉ mẫu 02',liaison:'LG-01'},
-{id:'HG-003',owner:'Lê Văn Cường',address:'Địa chỉ mẫu 03',liaison:'LG-01'},
-{id:'HG-004',owner:'Phạm Thị Dung',address:'Địa chỉ mẫu 04',liaison:'LG-02'},
-{id:'HG-005',owner:'Hoàng Văn Em',address:'Địa chỉ mẫu 05',liaison:'LG-02'},
-{id:'HG-006',owner:'Đỗ Thị Giang',address:'Địa chỉ mẫu 06',liaison:'LG-02'},
-{id:'HG-007',owner:'Vũ Văn Hải',address:'Địa chỉ mẫu 07',liaison:'LG-03'},
-{id:'HG-008',owner:'Bùi Thị Hoa',address:'Địa chỉ mẫu 08',liaison:'LG-03'}];
-let people=[
-['P-001','Nguyễn Văn An','DEMO-1001','1978-03-12','Chủ hộ','HG-001'],
-['P-002','Trần Thị Mai','DEMO-1002','1981-07-21','Vợ','HG-001'],
-['P-003','Nguyễn Minh Khang','DEMO-1003','2005-11-09','Con','HG-001'],
-['P-004','Nguyễn Minh Anh','DEMO-1004','2010-02-18','Con','HG-001'],
-['P-005','Trần Thị Bình','DEMO-2001','1965-04-05','Chủ hộ','HG-002'],
-['P-006','Trần Văn Nam','DEMO-2002','1990-08-16','Con','HG-002'],
-['P-007','Lê Văn Cường','DEMO-3001','1972-09-30','Chủ hộ','HG-003'],
-['P-008','Phạm Thị Dung','DEMO-4001','1980-01-14','Chủ hộ','HG-004'],
-['P-009','Phạm Văn Long','DEMO-4002','2008-06-25','Con','HG-004'],
-['P-010','Hoàng Văn Em','DEMO-5001','1959-12-03','Chủ hộ','HG-005'],
-['P-011','Hoàng Thị Lan','DEMO-5002','1962-05-17','Vợ','HG-005'],
-['P-012','Đỗ Thị Giang','DEMO-6001','1985-10-11','Chủ hộ','HG-006'],
-['P-013','Đỗ Minh Đức','DEMO-6002','2012-04-22','Con','HG-006'],
-['P-014','Vũ Văn Hải','DEMO-7001','1975-02-08','Chủ hộ','HG-007'],
-['P-015','Vũ Thị Hạnh','DEMO-7002','1977-07-19','Vợ','HG-007'],
-['P-016','Bùi Thị Hoa','DEMO-8001','1988-03-27','Chủ hộ','HG-008'],
-['P-017','Bùi Văn Phúc','DEMO-8002','2014-09-13','Con','HG-008'],
-['P-018','Bùi Thị Ngọc','DEMO-8003','2017-12-01','Con','HG-008'],
-['P-019','Nguyễn Quốc Bảo','DEMO-1005','2001-01-06','Cháu','HG-001'],
-['P-020','Trần Văn Minh','DEMO-2003','1994-02-12','Con','HG-002'],
-['P-021','Lê Thị Thu','DEMO-3002','1974-06-03','Vợ','HG-003'],
-['P-022','Vũ Minh Quân','DEMO-7003','2004-08-28','Con','HG-007']];
-let events=[
-['2026-11-02','Chuyển đến','Nguyễn Quốc Bảo','HG-001','Bổ sung thành viên vào hộ (mẫu).','Cán bộ mẫu 01'],
-['2026-11-10','Thay đổi thông tin','Trần Văn Minh','HG-002','Cập nhật trường nghề nghiệp (mẫu).','Cán bộ mẫu 02'],
-['2026-11-18','Chuyển đi','Phạm Văn Long','HG-004','Ghi nhận chuyển đi (mẫu).','Cán bộ mẫu 01'],
-['2026-12-01','Tách hộ','Vũ Minh Quân','HG-007','Sự kiện tách hộ minh họa, chưa thay đổi dữ liệu hiện tại.','Cán bộ mẫu 03']];
-function $(id){return document.getElementById(id)}
-function go(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
-function memberCount(h){return people.filter(p=>p[5]===h).length}
-function renderDashboard(){$('kHouses').textContent=houses.length;$('kPeople').textContent=people.length;$('kLiaison').textContent=liaisons.length;$('kHistory').textContent=events.length;$('liaisonSummary').innerHTML=liaisons.map(l=>`<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>${l.name}</b><span>${houses.filter(h=>h.liaison===l.id).length} hộ</span></div><div style="height:7px;background:#eaf0f8;border-radius:9px;margin-top:5px"><div style="height:7px;background:#3975d7;border-radius:9px;width:${houses.filter(h=>h.liaison===l.id).length/houses.length*100}%"></div></div></div>`).join('')}
-function renderHouses(){let q=($('houseFilter').value||'').toLowerCase();$('houseRows').innerHTML=houses.filter(h=>(h.id+h.owner+h.address+h.liaison).toLowerCase().includes(q)).map(h=>`<tr><td><b>${h.id}</b></td><td>${h.owner}</td><td>${h.address}</td><td>${h.liaison}</td><td>${memberCount(h.id)}</td><td><button class="secondary" onclick="showHouse('${h.id}')">Chi tiết</button></td></tr>`).join('')}
-function renderLiaisons(){let q=($('liaisonFilter').value||'').toLowerCase();$('liaisonCards').innerHTML=liaisons.filter(l=>(l.id+l.name+l.manager).toLowerCase().includes(q)).map(l=>`<div class="panel"><h2>${l.name} <span class="tag">${l.id}</span></h2><div class="muted small">Phụ trách: ${l.manager}</div><p><b>${houses.filter(h=>h.liaison===l.id).length}</b> hộ gia đình</p>${houses.filter(h=>h.liaison===l.id).map(h=>`<div class="person"><strong>${h.id} · ${h.owner}</strong><span class="muted small">${h.address} · ${memberCount(h.id)} thành viên</span></div>`).join('')}</div>`).join('')}
+(() => {
+'use strict';
 
-function initTreeFilters(){
-let sel=$('treeLiaison'); if(!sel) return;
-let current=sel.value;
-sel.innerHTML='<option value="">Tất cả liên gia</option>'+liaisons.map(l=>`<option value="${l.id}">${l.name}</option>`).join('');
-if([...sel.options].some(o=>o.value===current)) sel.value=current;
+/* ============ Cấu hình ============ */
+const APP_ID = 'tdp7-nhankhau';
+const DB_NAME = 'tdp7-nhankhau-db';
+const DEFAULT_UNIT = 'Tổ dân phố 7';
+const IDLE_MIN = 15;            // tự đăng xuất sau 15 phút không thao tác
+const PBKDF2_ITER = 310000;
+const ROLES = { admin: 'Quản trị', canbo: 'Cán bộ', xem: 'Chỉ xem' };
+const ROLE_DESC = { admin: 'Toàn quyền, quản lý tài khoản', canbo: 'Xem, thêm, sửa, nhập dữ liệu', xem: 'Chỉ xem và tra cứu' };
+const QUAN_HE = ['Chủ hộ','Vợ','Chồng','Con','Con dâu','Con rể','Cha','Mẹ','Ông','Bà','Cháu','Anh','Chị','Em','Khác'];
+const CU_TRU = ['Thường trú','Tạm trú','Tạm vắng'];
+const HEADERS = ['Liên gia','Trưởng liên gia','Mã hộ','Địa chỉ','Họ và tên','Quan hệ với chủ hộ','Ngày sinh','Giới tính','Số CCCD','Dân tộc','Tôn giáo','Nghề nghiệp','Số điện thoại','Tình trạng cư trú','Ghi chú'];
+
+/* ============ Tiện ích ============ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const strip = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[đĐ]/g, 'd');
+const norm = s => strip(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const normText = s => strip(s).toLowerCase().replace(/\s+/g, ' ').trim();
+const cmp = (a, b) => String(a ?? '').localeCompare(String(b ?? ''), 'vi', { numeric: true, sensitivity: 'base' });
+const clean = v => v == null ? '' : String(v).replace(/\s+/g, ' ').trim();
+const pad = n => String(n).padStart(2, '0');
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+const nowStr = () => { const d = new Date(); return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`; };
+
+const ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>',
+  dash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
+  group: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V10l9-6 9 6v11"/><path d="M9 21v-6h6v6"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 20h16"/></svg>',
+  disk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v12m0 0 5-5m-5 5-5-5M4 20h16"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>',
+  people: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.6-5 7-5s6.2 1.5 7 5"/><circle cx="17" cy="7" r="2.5"/><path d="M17 13c2.5 0 4.3 1.3 5 4"/></svg>'
+};
+
+function toast(msg, isErr) {
+  $$('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' err' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), isErr ? 5000 : 2800);
 }
-function renderFamilyTrees(){
-if(!$('familyTrees')) return;
-initTreeFilters();
-let chosen=$('treeLiaison').value, q=($('treeSearch').value||'').toLowerCase();
-let filtered=houses.filter(h=>(!chosen||h.liaison===chosen)&&(h.id+h.owner+h.address).toLowerCase().includes(q));
-$('familyTrees').innerHTML=filtered.map(h=>{
-let fam=people.filter(p=>p[5]===h.id);
-let head=fam.find(p=>p[4]==='Chủ hộ')||fam[0];
-if(!head) return '';
-let spouses=fam.filter(p=>p[4]==='Vợ'||p[4]==='Chồng');
-let children=fam.filter(p=>p[4]==='Con');
-let grandchildren=fam.filter(p=>p[4]==='Cháu');
-let other=fam.filter(p=>p!==head&&!spouses.includes(p)&&!children.includes(p)&&!grandchildren.includes(p));
-let liaison=liaisons.find(l=>l.id===h.liaison);
-let node=(p,cls)=>`<div class="tree-node ${cls}"><b>${p[1]}</b><small>${p[4]} · ${p[3]}</small><small>${p[2]}</small></div>`;
-let couple=`<div class="tree-couple">${node(head,'head')}${spouses.map(p=>node(p,'spouse')).join('')}</div>`;
-let descendants=[...children.map(p=>({p,cls:'child'})),...grandchildren.map(p=>({p,cls:'other'})),...other.map(p=>({p,cls:'other'}))];
-let branches=descendants.length?`<div class="tree-children">${descendants.map(x=>`<div class="tree-branch">${node(x.p,x.cls)}</div>`).join('')}</div>`:'<div class="muted small" style="padding:12px">Chưa có thành viên khác được khai báo.</div>';
-return `<article class="tree-house"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div><h2>${h.id} · ${h.owner}</h2><div class="muted small">${h.address}</div></div><span class="tag">${liaison?liaison.name:h.liaison}</span></div><div class="tree-canvas">${couple}${branches}</div><div class="muted small">Tổng ${fam.length} thành viên · <button class="secondary" onclick="go('households');showHouse('${h.id}')">Xem hộ</button></div></article>`;
-}).join('')||'<div class="notice">Không có hộ gia đình phù hợp với bộ lọc.</div>';
+function busy(on, text = 'Đang xử lý…') {
+  let b = $('.busy');
+  if (on && !b) { b = document.createElement('div'); b.className = 'busy'; b.textContent = text; document.body.appendChild(b); }
+  if (!on && b) b.remove();
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+function pickFile(accept) {
+  return new Promise(res => {
+    const i = document.createElement('input');
+    i.type = 'file'; i.accept = accept; i.style.display = 'none';
+    i.onchange = () => { res(i.files[0] || null); i.remove(); };
+    document.body.appendChild(i); i.click();
+  });
 }
 
-function renderPeople(){let q=($('peopleFilter').value||'').toLowerCase();$('peopleRows').innerHTML=people.filter(p=>(p[1]+p[2]+p[5]).toLowerCase().includes(q)).map(p=>`<tr><td><b>${p[1]}</b></td><td>${p[2]}</td><td>${p[3]}</td><td>${p[4]}</td><td>${p[5]}</td><td><button class="secondary" onclick="showPerson('${p[0]}')">Hồ sơ</button></td></tr>`).join('')}
-function renderHistory(){let t=$('historyType').value;$('historyRows').innerHTML=events.filter(e=>!t||e[1]===t).map(e=>`<tr>${e.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}
-function searchPerson(){let q=$('searchInput').value.trim().toUpperCase();let p=people.find(x=>x[2]===q);if(!p){$('searchResult').innerHTML='<div class="notice">Không tìm thấy mã demo này. Hãy thử DEMO-1001 hoặc DEMO-2001.</div>';return}let h=houses.find(x=>x.id===p[5]);let l=liaisons.find(x=>x.id===h.liaison);let family=people.filter(x=>x[5]===h.id);$('searchResult').innerHTML=`<div style="margin-top:16px"><span class="tag">Đã tìm thấy hồ sơ demo</span><div class="grid2" style="margin-top:12px"><div class="person"><div class="muted small">Nhân khẩu được tra cứu</div><h2 style="margin:5px 0">${p[1]}</h2><div>Mã demo: <b>${p[2]}</b></div><div>Ngày sinh: ${p[3]}</div><div>Quan hệ: ${p[4]}</div></div><div class="person"><div class="muted small">Thông tin hộ</div><h2 style="margin:5px 0">${h.id}</h2><div>Chủ hộ: <b>${h.owner}</b></div><div>Địa chỉ: ${h.address}</div><div>Liên gia: <b>${l.name}</b></div></div></div><h2>Thành viên cùng hộ (${family.length})</h2>${family.map(x=>`<div class="person"><strong>${x[1]}</strong><span class="muted small">${x[4]} · ${x[3]} · ${x[2]}</span></div>`).join('')}</div>`}
-function showHouse(id){let h=houses.find(x=>x.id===id);let family=people.filter(p=>p[5]===id);alert(`${h.id} – ${h.owner}\n${h.address}\nLiên gia: ${h.liaison}\nThành viên:\n`+family.map(p=>p[1]+' ('+p[4]+')').join('\n'))}
-function showPerson(id){let p=people.find(x=>x[0]===id);$('searchInput').value=p[2];go('search');searchPerson()}
-function modal(title,body){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show')}
-function closeModal(){$('modal').classList.remove('show')}
-function openPerson(){modal('Thêm nhân khẩu giả lập',`<div class="notice">Chỉ nhập dữ liệu giả trong bản thử nghiệm.</div><div class="formgrid"><div class="field"><label>Họ tên giả</label><input id="fName" placeholder="Ví dụ: Nguyễn Văn Mẫu"></div><div class="field"><label>Mã demo</label><input id="fCode" placeholder="DEMO-9001"></div><div class="field"><label>Ngày sinh</label><input id="fDob" type="date"></div><div class="field"><label>Quan hệ với chủ hộ</label><input id="fRel" placeholder="Ví dụ: Con"></div><div class="field full"><label>Hộ gia đình</label><select id="fHouse">${houses.map(h=>`<option value="${h.id}">${h.id} – ${h.owner}</option>`).join('')}</select></div></div><p><button class="primary" onclick="savePerson()">Lưu dữ liệu demo</button></p>`)}
-function savePerson(){let n=$('fName').value.trim(),c=$('fCode').value.trim().toUpperCase(),d=$('fDob').value,r=$('fRel').value.trim(),h=$('fHouse').value;if(!n||!c||!d||!r){alert('Vui lòng điền đủ thông tin.');return}if(people.some(p=>p[2]===c)){alert('Mã demo đã tồn tại.');return}people.push(['P-'+String(people.length+1).padStart(3,'0'),n,c,d,r,h]);let hh=houses.find(x=>x.id===h);if(r==='Chủ hộ')hh.owner=n;events.unshift([new Date().toISOString().slice(0,10),'Thay đổi thông tin',n,h,'Tạo hồ sơ nhân khẩu demo.','Người dùng demo']);closeModal();refresh()}
-function openHouse(){modal('Thêm hộ gia đình giả lập',`<div class="notice">Địa chỉ chỉ là dữ liệu minh họa.</div><div class="formgrid"><div class="field"><label>Mã hộ</label><input id="hCode" placeholder="HG-009"></div><div class="field"><label>Chủ hộ</label><input id="hOwner" placeholder="Tên giả lập"></div><div class="field full"><label>Địa chỉ mẫu</label><input id="hAddr" placeholder="Địa chỉ mẫu 09"></div><div class="field full"><label>Liên gia</label><select id="hLiaison">${liaisons.map(l=>`<option value="${l.id}">${l.name}</option>`).join('')}</select></div></div><p><button class="primary" onclick="saveHouse()">Lưu hộ demo</button></p>`)}
-function saveHouse(){let id=$('hCode').value.trim().toUpperCase(),o=$('hOwner').value.trim(),a=$('hAddr').value.trim(),l=$('hLiaison').value;if(!id||!o||!a){alert('Vui lòng điền đủ thông tin.');return}if(houses.some(h=>h.id===id)){alert('Mã hộ đã tồn tại.');return}houses.push({id,owner:o,address:a,liaison:l});closeModal();refresh()}
-function openLiaison(){modal('Thêm liên gia giả lập',`<div class="formgrid"><div class="field"><label>Mã liên gia</label><input id="lCode" placeholder="LG-04"></div><div class="field"><label>Tên liên gia</label><input id="lName" placeholder="Liên gia 04"></div><div class="field full"><label>Người phụ trách mẫu</label><input id="lManager" placeholder="Người phụ trách mẫu D"></div></div><p><button class="primary" onclick="saveLiaison()">Lưu liên gia demo</button></p>`)}
-function saveLiaison(){let id=$('lCode').value.trim().toUpperCase(),n=$('lName').value.trim(),m=$('lManager').value.trim();if(!id||!n||!m){alert('Vui lòng điền đủ thông tin.');return}if(liaisons.some(l=>l.id===id)){alert('Mã liên gia đã tồn tại.');return}liaisons.push({id,name:n,manager:m});closeModal();refresh()}
-function openHistory(){modal('Ghi nhận biến động giả lập',`<div class="formgrid"><div class="field"><label>Ngày hiệu lực</label><input id="eDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div><div class="field"><label>Loại biến động</label><select id="eType"><option>Chuyển đến</option><option>Chuyển đi</option><option>Thay đổi thông tin</option><option>Tách hộ</option></select></div><div class="field"><label>Nhân khẩu</label><select id="ePerson">${people.map(p=>`<option value="${p[0]}">${p[1]}</option>`).join('')}</select></div><div class="field"><label>Hộ liên quan</label><select id="eHouse">${houses.map(h=>`<option>${h.id}</option>`).join('')}</select></div><div class="field full"><label>Nội dung</label><textarea id="eNote" rows="3" placeholder="Mô tả sự kiện giả lập"></textarea></div></div><p><button class="primary" onclick="saveHistory()">Lưu biến động demo</button></p>`)}
-function saveHistory(){let p=people.find(x=>x[0]===$('ePerson').value);let d=$('eDate').value,t=$('eType').value,h=$('eHouse').value,n=$('eNote').value.trim();if(!d||!n){alert('Vui lòng nhập ngày và nội dung.');return}events.unshift([d,t,p[1],h,n,'Người dùng demo']);closeModal();refresh()}
-function refresh(){renderDashboard();renderHouses();renderLiaisons();renderPeople();renderHistory();initTreeFilters();renderFamilyTrees()}
-refresh();
-</script></body></html>
+/* ============ Lưu trữ (IndexedDB, dự phòng bộ nhớ tạm) ============ */
+const Store = {
+  db: null, mem: {},
+  async open() {
+    try {
+      this.db = await new Promise((res, rej) => {
+        const r = indexedDB.open(DB_NAME, 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('kv');
+        r.onsuccess = () => res(r.result);
+        r.onerror = () => rej(r.error);
+      });
+    } catch (e) { this.db = null; }
+  },
+  get(k) {
+    if (!this.db) return Promise.resolve(this.mem[k]);
+    return new Promise((res, rej) => { const q = this.db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+  },
+  set(k, v) {
+    if (!this.db) { this.mem[k] = v; return Promise.resolve(); }
+    return new Promise((res, rej) => { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  },
+  del(k) {
+    if (!this.db) { delete this.mem[k]; return Promise.resolve(); }
+    return new Promise((res, rej) => { const tx = this.db.transaction('kv', 'readwrite'); tx.objectStore('kv').delete(k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); });
+  }
+};
+
+/* ============ Mã hóa (AES-GCM 256, khóa sinh từ mật khẩu bằng PBKDF2) ============ */
+const TE = new TextEncoder(), TD = new TextDecoder();
+const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const rand = n => crypto.getRandomValues(new Uint8Array(n));
+async function deriveKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', TE.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function aesEnc(key, bytes) { const iv = rand(12); const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes)); return { iv: b64(iv), ct: b64(ct) }; }
+async function aesDec(key, box) { return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.ct))); }
+async function wrapDek(rawDek, pw) { const salt = rand(16); const k = await deriveKey(pw, salt, PBKDF2_ITER); return { salt: b64(salt), iter: PBKDF2_ITER, box: await aesEnc(k, rawDek) }; }
+async function unwrapDek(entry, pw) { const k = await deriveKey(pw, unb64(entry.salt), entry.iter); return aesDec(k, entry.box); }
+const importDek = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+
+/* ============ Trạng thái ============ */
+const S = { vault: null, dek: null, dekRaw: null, data: null, user: null, q: '', imp: null, fails: 0, lockUntil: 0 };
+const can = what => {
+  const r = S.user?.role;
+  if (what === 'admin') return r === 'admin';
+  if (what === 'edit') return r === 'admin' || r === 'canbo';
+  return !!r;
+};
+async function save() {
+  S.data.meta.updatedAt = new Date().toISOString();
+  S.vault.data = await aesEnc(S.dek, TE.encode(JSON.stringify(S.data)));
+  await Store.set('vault', S.vault);
+}
+async function saveSafe() {
+  try { await save(); return true; }
+  catch (e) { toast('Không lưu được dữ liệu: ' + e.message, true); return false; }
+}
+
+/* ============ Chỉ mục dữ liệu ============ */
+function idx() {
+  const d = S.data;
+  const lg = new Map(d.lienGia.map(x => [x.id, x]));
+  const ho = new Map(d.ho.map(x => [x.id, x]));
+  const nkByHo = new Map(), hoByLg = new Map();
+  for (const h of d.ho) { if (!hoByLg.has(h.lienGiaId)) hoByLg.set(h.lienGiaId, []); hoByLg.get(h.lienGiaId).push(h); }
+  for (const n of d.nhanKhau) { if (!nkByHo.has(n.hoId)) nkByHo.set(n.hoId, []); nkByHo.get(n.hoId).push(n); }
+  for (const arr of hoByLg.values()) arr.sort((a, b) => cmp(a.maHo, b.maHo));
+  for (const arr of nkByHo.values()) arr.sort((a, b) => (isChu(b) - isChu(a)));
+  return { lg, ho, nkByHo, hoByLg };
+}
+const isChu = n => norm(n.quanHe) === 'chuho' ? 1 : 0;
+const chuHo = members => (members || []).find(isChu) || (members || [])[0];
+const sortedLG = () => [...S.data.lienGia].sort((a, b) => cmp(a.ten, b.ten));
+function lgKey(name) { const n = norm(name); const m = n.match(/^(?:liengia|lg)?(?:so)?0*(\d+)$/); return m ? 'n' + parseInt(m[1], 10) : n; }
+function lgDisplay(name) { const s = clean(name); return /^\d+$/.test(s) ? 'Liên gia ' + parseInt(s, 10) : s; }
+
+/* ============ Chuẩn hóa giá trị ============ */
+function parseDate(v) {
+  if (v == null || v === '') return '';
+  if (v instanceof Date && !isNaN(v)) return `${v.getFullYear()}-${pad(v.getMonth()+1)}-${pad(v.getDate())}`;
+  if (typeof v === 'number') {
+    if (Number.isInteger(v) && v >= 1880 && v <= 2100) return String(v);
+    if (window.XLSX?.SSF?.parse_date_code) { const p = XLSX.SSF.parse_date_code(v); if (p) return `${p.y}-${pad(p.m)}-${pad(p.d)}`; }
+    const d = new Date(Math.round((v - 25569) * 86400000));
+    return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`;
+  }
+  const s = clean(v);
+  let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);
+  if (m) return `${m[3]}-${pad(m[2])}-${pad(m[1])}`;
+  m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);
+  if (m) return `${m[1]}-${pad(m[2])}-${pad(m[3])}`;
+  m = s.match(/^(\d{1,2})[\/\-.](\d{4})$/);
+  if (m) return `${m[2]}-${pad(m[1])}`;
+  return s;
+}
+function fmtDate(s) {
+  if (!s) return '';
+  let m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+  m = String(s).match(/^(\d{4})-(\d{2})$/); if (m) return `${m[2]}/${m[1]}`;
+  return s;
+}
+function age(s) {
+  const m = String(s || '').match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?/);
+  if (!m) return null;
+  const t = new Date(); let a = t.getFullYear() - +m[1];
+  if (m[3] && (t.getMonth() + 1 < +m[2] || (t.getMonth() + 1 === +m[2] && t.getDate() < +m[3]))) a--;
+  return a >= 0 && a < 130 ? a : null;
+}
+function normCccd(v) {
+  if (v == null || v === '') return '';
+  let d = (typeof v === 'number' ? Math.round(v).toString() : String(v)).replace(/\D/g, '');
+  // Excel thường làm mất 1–2 số 0 đầu (mã tỉnh 001–096)
+  if (d.length === 10 || d.length === 11) d = d.padStart(12, '0');
+  else if (d.length === 7 || d.length === 8) d = d.padStart(9, '0');
+  return d;
+}
+function normPhone(v) {
+  if (v == null || v === '') return '';
+  let d = (typeof v === 'number' ? Math.round(v).toString() : String(v)).replace(/\D/g, '');
+  if (d.length === 9) d = '0' + d;
+  if (d.startsWith('84') && d.length === 11) d = '0' + d.slice(2);
+  return d;
+}
+function normGT(v) { const n = norm(v); if (['nam', 'm', 'male', '1'].includes(n)) return 'Nam'; if (['nu', 'f', 'female', '0', '2'].includes(n)) return 'Nữ'; return clean(v); }
+function normCuTru(v) { const n = norm(v); if (!n) return ''; if (n.includes('tamvang')) return 'Tạm vắng'; if (n.includes('tamtru')) return 'Tạm trú'; if (n.includes('thuongtru') || n === 'tt') return 'Thường trú'; return clean(v); }
+function normQuanHe(v) { const s = clean(v); const n = norm(s); if (n === 'chuho' || n === 'ch' || n === 'chu') return 'Chủ hộ'; return s ? s[0].toUpperCase() + s.slice(1) : ''; }
+function cuTruTag(v) { if (!v) return ''; const n = norm(v); const c = n === 'thuongtru' ? 'tt' : n === 'tamtru' ? 'tamtru' : n === 'tamvang' ? 'tamvang' : ''; return `<span class="tag ${c}">${esc(v)}</span>`; }
+
+/* ============ Hộp thoại ============ */
+function modal(html, wide) {
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-bg';
+  wrap.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+  document.body.appendChild(wrap);
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  const close = () => { wrap.remove(); document.removeEventListener('keydown', onKey); };
+  document.addEventListener('keydown', onKey);
+  wrap.addEventListener('mousedown', e => { if (e.target === wrap) close(); });
+  wrap.addEventListener('click', e => { if (e.target.closest('[data-close]')) close(); });
+  return { el: wrap, close };
+}
+function formModal({ title, fields, values = {}, submitText = 'Lưu', onSubmit, intro = '' }) {
+  const ctl = f => {
+    const v = values[f.k] ?? f.def ?? '';
+    const common = `name="${f.k}" ${f.required ? 'required' : ''}`;
+    if (f.type === 'select') return `<select ${common}>${f.options.map(o => { const [val, lab] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(val)}" ${String(val) === String(v) ? 'selected' : ''}>${esc(lab)}</option>`; }).join('')}</select>`;
+    if (f.type === 'textarea') return `<textarea ${common} rows="2">${esc(v)}</textarea>`;
+    const list = f.list ? `<datalist id="dl_${f.k}">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : '';
+    return `<input ${common} type="${f.type || 'text'}" value="${esc(v)}" ${f.list ? `list="dl_${f.k}"` : ''} placeholder="${esc(f.placeholder || '')}" ${f.inputmode ? `inputmode="${f.inputmode}"` : ''} ${f.minlength ? `minlength="${f.minlength}"` : ''} autocomplete="${f.type === 'password' ? 'new-password' : 'off'}">${list}`;
+  };
+  const wide = fields.length > 5;
+  const body = fields.map(f => `<label class="${f.full || !wide ? 'full' : ''}"><span>${esc(f.label)}${f.required ? ' <i class="req">*</i>' : ''}</span>${ctl(f)}${f.hint ? `<small class="muted">${esc(f.hint)}</small>` : ''}</label>`).join('');
+  const m = modal(`<form class="mform" novalidate><h3>${esc(title)}</h3>${intro}<div class="grid2">${body}</div><div class="err"></div><div class="actions"><button type="button" class="btn" data-close>Hủy</button><button class="btn primary" type="submit">${esc(submitText)}</button></div></form>`, wide);
+  const form = $('form', m.el);
+  setTimeout(() => form.querySelector('input,select,textarea')?.focus(), 30);
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const vals = {};
+    for (const f of fields) { const el = form.elements[f.k]; vals[f.k] = f.type === 'password' ? el.value : el.value.trim(); }
+    const miss = fields.find(f => f.required && !vals[f.k]);
+    if (miss) { $('.err', form).textContent = `Vui lòng nhập "${miss.label}".`; form.elements[miss.k].focus(); return; }
+    const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      const err = await onSubmit(vals);
+      if (err) { $('.err', form).textContent = err; btn.disabled = false; return; }
+      m.close();
+    } catch (ex) { $('.err', form).textContent = 'Lỗi: ' + ex.message; btn.disabled = false; }
+  });
+  return m;
+}
+function confirmBox(msg, { okText = 'Đồng ý', danger = false, typeText = '' } = {}) {
+  return new Promise(res => {
+    const m = modal(`<h3>Xác nhận</h3><div>${msg}</div>${typeText ? `<label style="margin-top:.8rem"><span>Gõ <b>${esc(typeText)}</b> để xác nhận</span><input class="ct" autocomplete="off"></label>` : ''}<div class="actions"><button class="btn" data-close>Hủy</button><button class="btn ${danger ? 'danger' : 'primary'} ok">${esc(okText)}</button></div>`);
+    let done = false;
+    const okBtn = $('.ok', m.el);
+    if (typeText) { okBtn.disabled = true; const ct = $('.ct', m.el); ct.focus(); ct.addEventListener('input', () => { okBtn.disabled = ct.value.trim().toUpperCase() !== typeText; }); }
+    okBtn.addEventListener('click', () => { done = true; m.close(); res(true); });
+    new MutationObserver((_, o) => { if (!document.body.contains(m.el)) { o.disconnect(); if (!done) res(false); } }).observe(document.body, { childList: true });
+  });
+}
+
+/* ============ Màn hình thiết lập / đăng nhập ============ */
+const logoHTML = `<div class="logo">${ICON.home}</div>`;
+function renderSetup() {
+  $('#app').innerHTML = `
+  <div class="auth"><div class="auth-card">
+    <div class="brand">${logoHTML}<div><h1>Quản lý nhân khẩu</h1><p>Thiết lập lần đầu trên thiết bị này</p></div></div>
+    ${!Store.db ? '<div class="alert warn">Trình duyệt không cho lưu dữ liệu (chế độ ẩn danh hoặc xem trước). Dữ liệu sẽ mất khi đóng trang.</div>' : ''}
+    <form id="f-setup" novalidate>
+      <label><span>Tên đơn vị</span><input name="ten" value="${esc(DEFAULT_UNIT)}"></label>
+      <label><span>Phường/Xã (tùy chọn)</span><input name="phuong" placeholder="VD: Phường ..."></label>
+      <label><span>Tên đăng nhập quản trị</span><input name="u" autocomplete="username" placeholder="VD: admin"></label>
+      <label><span>Họ tên người quản trị</span><input name="hoTen"></label>
+      <label><span>Mật khẩu (ít nhất 8 ký tự)</span><input name="p" type="password" autocomplete="new-password"></label>
+      <label><span>Nhập lại mật khẩu</span><input name="p2" type="password" autocomplete="new-password"></label>
+      <div class="err"></div>
+      <button class="btn primary block" type="submit">Tạo tài khoản và bắt đầu</button>
+    </form>
+    <div class="divider">hoặc</div>
+    <button class="btn block" id="b-restore">Khôi phục từ tệp sao lưu (.tdp7)</button>
+    <p class="note">Dữ liệu được mã hóa và chỉ lưu trên thiết bị này. Hãy ghi nhớ mật khẩu: nếu quên mật khẩu của mọi tài khoản quản trị, dữ liệu không thể giải mã được.</p>
+  </div></div>`;
+  $('#b-restore').onclick = restoreBackup;
+  $('#f-setup').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, v = k => f.elements[k].value.trim();
+    const u = v('u').toLowerCase(), p = f.elements.p.value, err = $('.err', f);
+    if (!v('ten')) return err.textContent = 'Nhập tên đơn vị.';
+    if (!/^[a-z0-9._-]{3,32}$/.test(u)) return err.textContent = 'Tên đăng nhập 3–32 ký tự, chỉ gồm chữ không dấu, số, dấu . _ -';
+    if (!v('hoTen')) return err.textContent = 'Nhập họ tên người quản trị.';
+    if (p.length < 8) return err.textContent = 'Mật khẩu phải có ít nhất 8 ký tự.';
+    if (p !== f.elements.p2.value) return err.textContent = 'Hai lần nhập mật khẩu không khớp.';
+    busy(true, 'Đang tạo khóa mã hóa…');
+    try {
+      const raw = rand(32);
+      S.dekRaw = raw; S.dek = await importDek(raw);
+      S.data = { meta: { tenDonVi: v('ten'), phuong: v('phuong'), createdAt: new Date().toISOString() }, users: { [u]: { hoTen: v('hoTen'), role: 'admin', createdAt: new Date().toISOString() } }, lienGia: [], ho: [], nhanKhau: [] };
+      S.vault = { app: APP_ID, v: 1, users: { [u]: await wrapDek(raw, p) }, data: null };
+      await save();
+      startSession(u);
+    } catch (ex) { err.textContent = 'Lỗi: ' + ex.message; }
+    finally { busy(false); }
+  };
+}
+
+function renderLogin(msg) {
+  $('#app').innerHTML = `
+  <div class="auth"><div class="auth-card">
+    <div class="brand">${logoHTML}<div><h1>Quản lý nhân khẩu</h1><p>Đăng nhập để tiếp tục</p></div></div>
+    ${msg ? `<div class="alert info">${esc(msg)}</div>` : ''}
+    <form id="f-login" novalidate>
+      <label><span>Tên đăng nhập</span><input name="u" autocomplete="username" autocapitalize="none"></label>
+      <label><span>Mật khẩu</span><input name="p" type="password" autocomplete="current-password"></label>
+      <div class="err"></div>
+      <button class="btn primary block" type="submit">Đăng nhập</button>
+    </form>
+    <details class="more"><summary>Tùy chọn khác</summary>
+      <p class="small muted">Quên mật khẩu: nhờ tài khoản quản trị đặt lại. Chuyển sang máy khác: dùng tệp sao lưu.</p>
+      <div class="row"><button class="btn sm" id="b-restore">Khôi phục từ tệp sao lưu</button><button class="btn sm danger" id="b-reset">Xóa dữ liệu trên máy này</button></div>
+    </details>
+  </div></div>`;
+  $('#f-login').elements.u.focus();
+  $('#b-restore').onclick = restoreBackup;
+  $('#b-reset').onclick = resetDevice;
+  $('#f-login').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, err = $('.err', f);
+    const u = f.elements.u.value.trim().toLowerCase(), p = f.elements.p.value;
+    if (Date.now() < S.lockUntil) return err.textContent = `Bạn nhập sai nhiều lần. Thử lại sau ${Math.ceil((S.lockUntil - Date.now()) / 1000)} giây.`;
+    if (!u || !p) return err.textContent = 'Nhập tên đăng nhập và mật khẩu.';
+    const btn = f.querySelector('button'); btn.disabled = true; btn.textContent = 'Đang kiểm tra…';
+    try {
+      const entry = S.vault.users[u];
+      if (!entry) throw new Error('auth');
+      let raw;
+      try { raw = await unwrapDek(entry, p); } catch { throw new Error('auth'); }
+      const dek = await importDek(raw);
+      const data = JSON.parse(TD.decode(await aesDec(dek, S.vault.data)));
+      if (!data.users?.[u]) throw new Error('auth');
+      S.dek = dek; S.dekRaw = raw; S.data = data; S.fails = 0;
+      startSession(u);
+    } catch (ex) {
+      S.fails++;
+      if (S.fails >= 5) { S.lockUntil = Date.now() + 30000 * (S.fails - 4); }
+      err.textContent = ex.message === 'auth' ? 'Sai tên đăng nhập hoặc mật khẩu.' : 'Lỗi: ' + ex.message;
+      btn.disabled = false; btn.textContent = 'Đăng nhập';
+      f.elements.p.value = ''; f.elements.p.focus();
+    }
+  };
+}
+
+function startSession(u) {
+  S.user = { u, ...S.data.users[u] };
+  for (const k of ['lienGia', 'ho', 'nhanKhau']) if (!Array.isArray(S.data[k])) S.data[k] = [];
+  renderShell();
+  if (!location.hash || location.hash === '#') location.hash = '#/tong-quan'; else route();
+  bumpIdle(true);
+}
+function logout(msg) {
+  S.dek = S.dekRaw = S.data = S.user = S.imp = null; S.q = '';
+  clearTimeout(idleTimer);
+  $$('.modal-bg').forEach(m => m.remove());
+  renderLogin(msg);
+}
+let idleTimer = null, lastBump = 0;
+function bumpIdle(force) {
+  if (!S.user) return;
+  const now = Date.now();
+  if (!force && now - lastBump < 3000) return;
+  lastBump = now;
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => logout(`Đã tự động đăng xuất sau ${IDLE_MIN} phút không thao tác.`), IDLE_MIN * 60000);
+}
+['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(ev => document.addEventListener(ev, () => bumpIdle(), { passive: true }));
+
+async function restoreBackup() {
+  const f = await pickFile('.tdp7,.json');
+  if (!f) return;
+  let obj;
+  try { obj = JSON.parse(await f.text()); } catch { return toast('Tệp không hợp lệ.', true); }
+  if (obj?.app !== APP_ID || !obj.vault?.users || !obj.vault?.data) return toast('Đây không phải tệp sao lưu của ứng dụng này.', true);
+  const has = !!(await Store.get('vault'));
+  const ok = await confirmBox(`Khôi phục từ tệp <b>${esc(f.name)}</b>${obj.exportedAt ? ` (sao lưu lúc ${esc(new Date(obj.exportedAt).toLocaleString('vi-VN'))})` : ''}.${has ? '<br><br><b>Toàn bộ dữ liệu hiện có trên máy này sẽ bị thay thế.</b>' : ''}<br><br>Sau khi khôi phục, đăng nhập bằng tài khoản có trong tệp sao lưu.`, { okText: 'Khôi phục', danger: has, typeText: has ? 'DONG Y' : '' });
+  if (!ok) return;
+  await Store.set('vault', obj.vault);
+  S.vault = obj.vault;
+  logout('Đã khôi phục dữ liệu. Hãy đăng nhập.');
+}
+async function resetDevice() {
+  const ok = await confirmBox('Xóa <b>toàn bộ dữ liệu và tài khoản</b> của ứng dụng trên thiết bị này. Không thể hoàn tác.<br><br>Hãy chắc chắn bạn đã có tệp sao lưu.', { okText: 'Xóa hết', danger: true, typeText: 'XOA HET' });
+  if (!ok) return;
+  await Store.del('vault');
+  S.vault = null; S.dek = S.dekRaw = S.data = S.user = null;
+  clearTimeout(idleTimer);
+  location.hash = '';
+  renderSetup();
+}
+
+/* ============ Khung ứng dụng ============ */
+const NAV = [
+  ['tong-quan', 'Tổng quan', ICON.dash],
+  ['lien-gia', 'Liên gia & hộ', ICON.group],
+  ['tra-cuu', 'Tra cứu CCCD', ICON.search],
+  ['nhap', 'Nhập dữ liệu', ICON.upload, 'edit'],
+  ['du-lieu', 'Xuất & sao lưu', ICON.disk],
+  ['tai-khoan', 'Tài khoản', ICON.user]
+];
+function renderShell() {
+  const m = S.data.meta;
+  $('#app').innerHTML = `
+  <header class="top">
+    ${logoHTML}
+    <div><b>${esc(m.tenDonVi || DEFAULT_UNIT)}</b><small>Quản lý nhân khẩu${m.phuong ? ' · ' + esc(m.phuong) : ''}</small></div>
+    <div class="who"><span class="name">${esc(S.user.hoTen)}</span><span class="badge">${esc(ROLES[S.user.role])}</span><button class="btn sm" data-act="logout">Đăng xuất</button></div>
+  </header>
+  <div class="layout">
+    <nav class="side">${NAV.filter(n => !n[3] || can(n[3])).map(n => `<a href="#/${n[0]}" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span></a>`).join('')}</nav>
+    <main id="main"></main>
+  </div>`;
+}
+function route() {
+  if (!S.user) return;
+  const [p, id] = location.hash.replace(/^#\/?/, '').split('/');
+  $$('.side a').forEach(a => a.classList.toggle('on', a.dataset.nav === (p === 'ho' ? 'lien-gia' : p)));
+  const views = { 'tong-quan': viewDashboard, 'lien-gia': id ? () => viewLienGia(decodeURIComponent(id)) : viewLienGiaList, 'ho': () => viewHo(decodeURIComponent(id)), 'tra-cuu': viewTraCuu, 'nhap': viewNhap, 'du-lieu': viewDuLieu, 'tai-khoan': viewTaiKhoan };
+  (views[p] || viewDashboard)();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+const main = () => $('#main');
+const noAccess = () => { main().innerHTML = '<div class="card empty">Bạn không có quyền truy cập mục này.</div>'; };
+
+/* ============ Tổng quan ============ */
+function viewDashboard() {
+  const d = S.data, N = d.nhanKhau, I = idx();
+  if (!N.length && !d.lienGia.length) {
+    main().innerHTML = `<div class="page-head"><h2>Tổng quan</h2></div>
+    <div class="card empty">${ICON.people}<h3>Chưa có dữ liệu</h3><p>Bắt đầu bằng cách nhập danh sách nhân khẩu từ file Excel/CSV, hoặc thêm liên gia thủ công.</p>
+    <div class="row" style="justify-content:center">${can('edit') ? '<a class="btn primary" href="#/nhap">Nhập dữ liệu từ file</a><a class="btn" href="#/lien-gia">Thêm liên gia</a>' : ''}</div></div>`;
+    return;
+  }
+  const nam = N.filter(n => n.gioiTinh === 'Nam').length, nu = N.filter(n => n.gioiTinh === 'Nữ').length;
+  const groups = [['Dưới 6 tuổi', 0, 5], ['6 – 14 tuổi', 6, 14], ['15 – 17 tuổi', 15, 17], ['18 – 59 tuổi', 18, 59], ['Từ 60 tuổi', 60, 200]];
+  const ages = N.map(n => age(n.ngaySinh));
+  const gc = groups.map(g => [g[0], ages.filter(a => a != null && a >= g[1] && a <= g[2]).length]);
+  const unk = ages.filter(a => a == null).length; if (unk) gc.push(['Chưa rõ', unk]);
+  const ct = CU_TRU.map(c => [c, N.filter(n => n.cuTru === c).length]);
+  const ctu = N.filter(n => !CU_TRU.includes(n.cuTru)).length; if (ctu) ct.push(['Chưa rõ', ctu]);
+  const bars = arr => { const max = Math.max(1, ...arr.map(a => a[1])); return `<div class="bars">${arr.map(([l, v]) => `<div class="b"><span>${esc(l)}</span><div class="track"><div class="fill" style="width:${(v / max * 100).toFixed(1)}%"></div></div><b class="num">${v}</b></div>`).join('')}</div>`; };
+  const rows = sortedLG().map(l => {
+    const hs = I.hoByLg.get(l.id) || []; const ps = hs.flatMap(h => I.nkByHo.get(h.id) || []);
+    return `<tr class="click" data-href="#/lien-gia/${l.id}"><td><b>${esc(l.ten)}</b></td><td>${esc(l.truong || '')}</td><td class="num">${hs.length}</td><td class="num">${ps.length}</td><td class="num">${ps.filter(n => n.gioiTinh === 'Nam').length}</td><td class="num">${ps.filter(n => n.gioiTinh === 'Nữ').length}</td></tr>`;
+  }).join('');
+  main().innerHTML = `
+  <div class="page-head"><h2>Tổng quan</h2><span class="spacer"></span><span class="small muted">Cập nhật: ${d.meta.updatedAt ? esc(new Date(d.meta.updatedAt).toLocaleString('vi-VN')) : '—'}</span></div>
+  <div class="stats">
+    <div class="stat"><div class="n">${d.lienGia.length}</div><div class="l">Liên gia</div></div>
+    <div class="stat"><div class="n">${d.ho.length}</div><div class="l">Hộ gia đình</div></div>
+    <div class="stat"><div class="n">${N.length}</div><div class="l">Nhân khẩu</div></div>
+    <div class="stat"><div class="n">${nam} / ${nu}</div><div class="l">Nam / Nữ</div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><h3>Theo độ tuổi</h3>${bars(gc)}</div>
+    <div class="card"><h3>Tình trạng cư trú</h3>${bars(ct)}</div>
+  </div>
+  <div class="card"><h3>Theo liên gia</h3>
+    <div class="tbl-wrap"><table><thead><tr><th>Liên gia</th><th>Trưởng liên gia</th><th class="num">Số hộ</th><th class="num">Nhân khẩu</th><th class="num">Nam</th><th class="num">Nữ</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="muted">Chưa có liên gia</td></tr>'}</tbody></table></div>
+  </div>`;
+}
+
+/* ============ Liên gia ============ */
+function viewLienGiaList() {
+  const I = idx();
+  const cards = sortedLG().map(l => {
+    const hs = I.hoByLg.get(l.id) || []; const np = hs.reduce((s, h) => s + (I.nkByHo.get(h.id) || []).length, 0);
+    return `<button class="lg-card" data-href="#/lien-gia/${l.id}"><div class="t">${esc(l.ten)}</div><div class="s">${l.truong ? 'Trưởng LG: ' + esc(l.truong) : '&nbsp;'}</div><div class="nums"><span><b>${hs.length}</b> hộ</span><span><b>${np}</b> nhân khẩu</span></div></button>`;
+  }).join('');
+  main().innerHTML = `
+  <div class="page-head"><div><h2>Liên gia</h2><div class="small muted">Bấm vào một liên gia để xem danh sách hộ</div></div><span class="spacer"></span>
+    ${can('edit') ? '<button class="btn primary" data-act="lg-add">+ Thêm liên gia</button>' : ''}</div>
+  ${cards ? `<div class="lg-grid">${cards}</div>` : `<div class="card empty">${ICON.group}<p>Chưa có liên gia nào.</p>${can('edit') ? '<a class="btn primary" href="#/nhap">Nhập dữ liệu từ file</a>' : ''}</div>`}`;
+}
+function viewLienGia(id) {
+  const I = idx(), l = I.lg.get(id);
+  if (!l) { main().innerHTML = '<div class="card empty">Không tìm thấy liên gia. <a href="#/lien-gia">Quay lại</a></div>'; return; }
+  const hs = I.hoByLg.get(id) || [];
+  const np = hs.reduce((s, h) => s + (I.nkByHo.get(h.id) || []).length, 0);
+  main().innerHTML = `
+  <div class="crumb"><a href="#/lien-gia">Liên gia</a> › ${esc(l.ten)}</div>
+  <div class="page-head"><div><h2>${esc(l.ten)}</h2><div class="small muted">${l.truong ? 'Trưởng liên gia: <b>' + esc(l.truong) + '</b> · ' : ''}${hs.length} hộ · ${np} nhân khẩu${l.ghiChu ? ' · ' + esc(l.ghiChu) : ''}</div></div><span class="spacer"></span>
+    <div class="row no-print">
+      ${can('edit') ? `<button class="btn primary" data-act="ho-add" data-id="${l.id}">+ Thêm hộ</button><button class="btn" data-act="lg-edit" data-id="${l.id}">Sửa liên gia</button>` : ''}
+      <button class="btn" data-act="export-xlsx" data-id="${l.id}">Xuất Excel</button>
+      ${can('edit') ? `<button class="btn danger" data-act="lg-del" data-id="${l.id}">Xóa</button>` : ''}
+    </div></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:.7rem"><input id="ho-filter" placeholder="Lọc theo mã hộ, tên chủ hộ, địa chỉ…" style="max-width:380px"></div>
+    <div class="tbl-wrap"><table><thead><tr><th>#</th><th>Mã hộ</th><th>Chủ hộ</th><th>Địa chỉ</th><th class="num">Nhân khẩu</th><th></th></tr></thead>
+    <tbody id="ho-rows">${hs.map((h, i) => { const ms = I.nkByHo.get(h.id) || []; const c = chuHo(ms);
+      return `<tr class="click" data-href="#/ho/${h.id}" data-s="${esc(normText([h.maHo, c?.hoTen, h.diaChi].join(' ')))}"><td class="muted">${i + 1}</td><td class="nowrap"><b>${esc(h.maHo)}</b></td><td>${esc(c?.hoTen || '—')}</td><td>${esc(h.diaChi || '')}</td><td class="num">${ms.length}</td><td class="muted">›</td></tr>`; }).join('') || '<tr><td colspan="6" class="muted">Chưa có hộ nào trong liên gia này.</td></tr>'}</tbody></table></div>
+  </div>`;
+  $('#ho-filter').addEventListener('input', e => { const t = normText(e.target.value); $$('#ho-rows tr[data-s]').forEach(r => r.style.display = r.dataset.s.includes(t) ? '' : 'none'); });
+}
+
+/* ============ Hộ gia đình ============ */
+function memberTable(ms, { highlight, actions } = {}) {
+  return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>Họ và tên</th><th>Quan hệ</th><th>Ngày sinh</th><th>Giới tính</th><th>Số CCCD</th><th>Dân tộc</th><th>Tôn giáo</th><th>Nghề nghiệp</th><th>Điện thoại</th><th>Cư trú</th><th>Ghi chú</th>${actions ? '<th class="no-print"></th>' : ''}</tr></thead><tbody>
+  ${ms.map((n, i) => { const a = age(n.ngaySinh); return `<tr class="${n.id === highlight ? 'hl' : ''}"><td class="muted">${i + 1}</td><td class="nowrap"><b>${esc(n.hoTen)}</b></td><td class="nowrap">${isChu(n) ? '<span class="tag chu">Chủ hộ</span>' : esc(n.quanHe)}</td><td class="nowrap">${esc(fmtDate(n.ngaySinh))}${a != null ? ` <span class="muted small">(${a}t)</span>` : ''}</td><td>${esc(n.gioiTinh)}</td><td class="nowrap">${esc(n.cccd)}</td><td>${esc(n.danToc)}</td><td>${esc(n.tonGiao)}</td><td>${esc(n.ngheNghiep)}</td><td class="nowrap">${esc(n.sdt)}</td><td>${cuTruTag(n.cuTru)}</td><td>${esc(n.ghiChu)}</td>${actions ? `<td class="actions-cell no-print"><button class="btn sm" data-act="nk-edit" data-id="${n.id}">Sửa</button> <button class="btn sm danger" data-act="nk-del" data-id="${n.id}">Xóa</button></td>` : ''}</tr>`; }).join('') || `<tr><td colspan="13" class="muted">Hộ chưa có nhân khẩu.</td></tr>`}
+  </tbody></table></div>`;
+}
+function viewHo(id) {
+  const I = idx(), h = I.ho.get(id);
+  if (!h) { main().innerHTML = '<div class="card empty">Không tìm thấy hộ. <a href="#/lien-gia">Quay lại</a></div>'; return; }
+  const l = I.lg.get(h.lienGiaId), ms = I.nkByHo.get(id) || [], c = chuHo(ms);
+  main().innerHTML = `
+  <div class="crumb no-print"><a href="#/lien-gia">Liên gia</a> › <a href="#/lien-gia/${l?.id}">${esc(l?.ten || '?')}</a> › Hộ ${esc(h.maHo)}</div>
+  <div class="print-only"><b>${esc(S.data.meta.tenDonVi)}${S.data.meta.phuong ? ' – ' + esc(S.data.meta.phuong) : ''}</b><br>THÔNG TIN HỘ GIA ĐÌNH · In ngày ${new Date().toLocaleDateString('vi-VN')}<hr></div>
+  <div class="page-head"><div><h2>Hộ ${esc(h.maHo)}${c ? ' – ' + esc(c.hoTen) : ''}</h2><div class="small muted">${esc(l?.ten || '')} · ${ms.length} nhân khẩu</div></div><span class="spacer"></span>
+    <div class="row no-print">
+      ${can('edit') ? `<button class="btn primary" data-act="nk-add" data-id="${h.id}">+ Thêm nhân khẩu</button><button class="btn" data-act="ho-edit" data-id="${h.id}">Sửa hộ</button>` : ''}
+      <button class="btn" data-act="print">In</button>
+      ${can('edit') ? `<button class="btn danger" data-act="ho-del" data-id="${h.id}">Xóa hộ</button>` : ''}
+    </div></div>
+  <div class="card"><div class="info">
+    <div><span>Mã hộ</span><b>${esc(h.maHo)}</b></div>
+    <div><span>Chủ hộ</span><b>${esc(c?.hoTen || '—')}</b></div>
+    <div><span>Liên gia</span><b>${esc(l?.ten || '—')}</b></div>
+    <div><span>Địa chỉ</span><b>${esc(h.diaChi || '—')}</b></div>
+    <div><span>Số nhân khẩu</span><b>${ms.length}</b></div>
+    ${h.ghiChu ? `<div><span>Ghi chú</span><b>${esc(h.ghiChu)}</b></div>` : ''}
+  </div></div>
+  <div class="card"><h3>Danh sách nhân khẩu</h3>${memberTable(ms, { actions: can('edit') })}</div>`;
+}
+
+/* ============ Tra cứu ============ */
+function viewTraCuu() {
+  main().innerHTML = `
+  <div class="page-head"><div><h2>Tra cứu nhân khẩu</h2><div class="small muted">Nhập số CCCD để tìm nhân khẩu và cả hộ của người đó. Có thể gõ họ tên để tìm theo tên.</div></div></div>
+  <div class="card no-print"><form class="search-big" id="f-search"><input id="q" inputmode="search" autocomplete="off" placeholder="Số CCCD (12 số) hoặc họ tên…" value="${esc(S.q)}"><button class="btn primary" type="submit">${ICON.search.replace('<svg', '<svg width="18" height="18"')} Tìm</button></form></div>
+  <div id="results"></div>`;
+  const q = $('#q'); q.focus(); q.select();
+  let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { S.q = q.value; renderResults(); }, 220); });
+  $('#f-search').onsubmit = e => { e.preventDefault(); S.q = q.value; renderResults(); };
+  renderResults();
+}
+function renderResults(personId) {
+  const box = $('#results'); if (!box) return;
+  const N = S.data.nhanKhau, I = idx(), q = S.q.trim();
+  if (personId) { const n = N.find(x => x.id === personId); if (n) { box.innerHTML = personResult(n, I); return; } }
+  if (!q) { box.innerHTML = `<div class="card empty">${ICON.search}<p>Nhập số CCCD để tra cứu.</p></div>`; return; }
+  const hasLetter = /[^\d\s.\-]/.test(q);
+  if (!hasLetter) {
+    const dg = q.replace(/\D/g, ''), full = normCccd(dg);
+    const exact = N.filter(n => n.cccd && (n.cccd === dg || n.cccd === full));
+    if (exact.length) { box.innerHTML = exact.map(n => personResult(n, I)).join(''); return; }
+    const part = dg.length >= 4 ? N.filter(n => n.cccd && n.cccd.includes(dg)).slice(0, 50) : [];
+    box.innerHTML = part.length
+      ? `<div class="alert info">Không có CCCD trùng khớp hoàn toàn với <b>${esc(dg)}</b>. Các số CCCD có chứa dãy số này:</div>${listTable(part, I)}`
+      : `<div class="card empty"><p>Không tìm thấy nhân khẩu có số CCCD <b>${esc(dg)}</b>.</p>${dg.length !== 12 ? '<p class="small">Số CCCD gồm 12 chữ số.</p>' : ''}</div>`;
+    return;
+  }
+  const t = normText(q);
+  if (t.length < 2) { box.innerHTML = ''; return; }
+  const found = N.filter(n => normText(n.hoTen).includes(t)).sort((a, b) => cmp(a.hoTen, b.hoTen));
+  box.innerHTML = found.length ? `<div class="small muted" style="margin-bottom:.5rem">Tìm thấy ${found.length} người${found.length > 100 ? ' (hiển thị 100 người đầu)' : ''}. Bấm vào một dòng để xem chi tiết.</div>${listTable(found.slice(0, 100), I)}` : `<div class="card empty"><p>Không tìm thấy ai tên “${esc(q)}”.</p></div>`;
+}
+function listTable(list, I) {
+  return `<div class="tbl-wrap"><table><thead><tr><th>Họ và tên</th><th>Ngày sinh</th><th>Số CCCD</th><th>Quan hệ</th><th>Hộ</th><th>Liên gia</th></tr></thead><tbody>${list.map(n => { const h = I.ho.get(n.hoId), l = h && I.lg.get(h.lienGiaId);
+    return `<tr class="click" data-act="person" data-id="${n.id}"><td><b>${esc(n.hoTen)}</b></td><td class="nowrap">${esc(fmtDate(n.ngaySinh))}</td><td class="nowrap">${esc(n.cccd)}</td><td>${esc(n.quanHe)}</td><td>${esc(h?.maHo || '')}</td><td>${esc(l?.ten || '')}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+function personResult(n, I) {
+  const h = I.ho.get(n.hoId), l = h && I.lg.get(h.lienGiaId), ms = (h && I.nkByHo.get(h.id)) || [], c = chuHo(ms), a = age(n.ngaySinh);
+  const f = (lab, v) => `<div><span>${lab}</span><b>${v || '—'}</b></div>`;
+  return `
+  <div class="card" style="border-left:4px solid var(--pri)"><h3>${ICON.user.replace('<svg', '<svg width="20" height="20"')} ${esc(n.hoTen)}</h3><div class="info">
+    ${f('Số CCCD', esc(n.cccd))}${f('Ngày sinh', esc(fmtDate(n.ngaySinh)) + (a != null ? ` (${a} tuổi)` : ''))}${f('Giới tính', esc(n.gioiTinh))}${f('Quan hệ với chủ hộ', esc(n.quanHe))}
+    ${f('Dân tộc', esc(n.danToc))}${f('Tôn giáo', esc(n.tonGiao))}${f('Nghề nghiệp', esc(n.ngheNghiep))}${f('Điện thoại', esc(n.sdt))}
+    ${f('Tình trạng cư trú', cuTruTag(n.cuTru))}${f('Ghi chú', esc(n.ghiChu))}
+  </div></div>
+  <div class="card"><div class="page-head" style="margin-bottom:.6rem"><div><h3 style="margin:0">Hộ ${esc(h?.maHo || '?')}${c ? ' – chủ hộ ' + esc(c.hoTen) : ''}</h3><div class="small muted">${esc(l?.ten || '')}${h?.diaChi ? ' · ' + esc(h.diaChi) : ''} · ${ms.length} nhân khẩu</div></div><span class="spacer"></span>${h ? `<a class="btn" href="#/ho/${h.id}">Mở hộ</a>` : ''}</div>
+  ${memberTable(ms, { highlight: n.id })}</div>`;
+}
+
+/* ============ Thêm / sửa / xóa ============ */
+function lgForm(l) {
+  formModal({
+    title: l ? 'Sửa liên gia' : 'Thêm liên gia', values: l || {},
+    fields: [{ k: 'ten', label: 'Tên liên gia', required: true, placeholder: 'VD: Liên gia 1' }, { k: 'truong', label: 'Trưởng liên gia' }, { k: 'ghiChu', label: 'Ghi chú', type: 'textarea' }],
+    onSubmit: async v => {
+      v.ten = lgDisplay(v.ten);
+      if (S.data.lienGia.some(x => x.id !== l?.id && lgKey(x.ten) === lgKey(v.ten))) return 'Đã có liên gia với tên này.';
+      if (l) Object.assign(l, v); else S.data.lienGia.push({ id: uid(), ...v });
+      if (!(await saveSafe())) return 'Không lưu được.';
+      toast(l ? 'Đã cập nhật liên gia.' : 'Đã thêm liên gia.'); route();
+    }
+  });
+}
+function nextMaHo(lgId) { const nums = S.data.ho.filter(h => h.lienGiaId === lgId).map(h => parseInt(String(h.maHo).replace(/\D/g, ''), 10)).filter(n => !isNaN(n)); return String((nums.length ? Math.max(...nums) : 0) + 1); }
+function hoForm(h, lgId) {
+  const lgOpts = sortedLG().map(l => [l.id, l.ten]);
+  formModal({
+    title: h ? 'Sửa thông tin hộ' : 'Thêm hộ gia đình', values: h || { lienGiaId: lgId, maHo: nextMaHo(lgId) },
+    fields: [{ k: 'maHo', label: 'Mã hộ / Số hộ', required: true }, { k: 'lienGiaId', label: 'Thuộc liên gia', type: 'select', options: lgOpts }, { k: 'diaChi', label: 'Địa chỉ', placeholder: 'Số nhà, ngõ, đường…' }, { k: 'ghiChu', label: 'Ghi chú', type: 'textarea' }],
+    onSubmit: async v => {
+      if (S.data.ho.some(x => x.id !== h?.id && x.lienGiaId === v.lienGiaId && norm(x.maHo) === norm(v.maHo))) return 'Liên gia này đã có hộ với mã này.';
+      let target = h;
+      if (h) Object.assign(h, v); else { target = { id: uid(), ...v }; S.data.ho.push(target); }
+      if (!(await saveSafe())) return 'Không lưu được.';
+      toast(h ? 'Đã cập nhật hộ.' : 'Đã thêm hộ. Hãy thêm chủ hộ.');
+      if (!h) { location.hash = '#/ho/' + target.id; setTimeout(() => nkForm(null, target.id, true), 80); } else route();
+    }
+  });
+}
+function hoOptions() {
+  const I = idx(); const out = [];
+  for (const l of sortedLG()) for (const h of (I.hoByLg.get(l.id) || [])) { const c = chuHo(I.nkByHo.get(h.id)); out.push([h.id, `${l.ten} – Hộ ${h.maHo}${c ? ' – ' + c.hoTen : ''}`]); }
+  return out;
+}
+function nkForm(n, hoId, firstChu) {
+  const fields = [
+    { k: 'hoTen', label: 'Họ và tên', required: true },
+    { k: 'quanHe', label: 'Quan hệ với chủ hộ', list: QUAN_HE },
+    { k: 'ngaySinh', label: 'Ngày sinh', placeholder: 'dd/mm/yyyy hoặc năm sinh' },
+    { k: 'gioiTinh', label: 'Giới tính', type: 'select', options: [['', '—'], 'Nam', 'Nữ'] },
+    { k: 'cccd', label: 'Số CCCD', inputmode: 'numeric', placeholder: '12 chữ số' },
+    { k: 'sdt', label: 'Số điện thoại', inputmode: 'tel' },
+    { k: 'danToc', label: 'Dân tộc', def: 'Kinh' },
+    { k: 'tonGiao', label: 'Tôn giáo', def: 'Không' },
+    { k: 'ngheNghiep', label: 'Nghề nghiệp' },
+    { k: 'cuTru', label: 'Tình trạng cư trú', type: 'select', options: [['', '—'], ...CU_TRU], def: 'Thường trú' },
+    { k: 'ghiChu', label: 'Ghi chú', type: 'textarea', full: true }
+  ];
+  if (n) fields.push({ k: 'hoId', label: 'Thuộc hộ (đổi để chuyển sang hộ khác)', type: 'select', options: hoOptions(), full: true });
+  const values = n ? { ...n, ngaySinh: fmtDate(n.ngaySinh) } : { quanHe: firstChu || !(S.data.nhanKhau.some(x => x.hoId === hoId)) ? 'Chủ hộ' : '' };
+  formModal({
+    title: n ? 'Sửa nhân khẩu' : 'Thêm nhân khẩu', values, fields, submitText: n ? 'Lưu' : 'Thêm',
+    onSubmit: async v => {
+      v.cccd = v.cccd.replace(/\D/g, '');
+      if (v.cccd && !/^(\d{9}|\d{12})$/.test(v.cccd)) return 'Số CCCD phải gồm 12 chữ số (hoặc CMND cũ 9 số).';
+      if (v.cccd) { const dup = S.data.nhanKhau.find(x => x.cccd === v.cccd && x.id !== n?.id); if (dup) { const h = S.data.ho.find(x => x.id === dup.hoId); return `Số CCCD này đã thuộc về ${dup.hoTen} (hộ ${h?.maHo || '?'}).`; } }
+      v.sdt = normPhone(v.sdt); v.ngaySinh = parseDate(v.ngaySinh); v.quanHe = normQuanHe(v.quanHe);
+      if (n) Object.assign(n, v); else S.data.nhanKhau.push({ id: uid(), hoId, ...v });
+      if (!(await saveSafe())) return 'Không lưu được.';
+      toast(n ? 'Đã cập nhật nhân khẩu.' : 'Đã thêm nhân khẩu.'); route();
+    }
+  });
+}
+
+/* ============ Nhập dữ liệu ============ */
+const FIELDS = [
+  { k: 'lienGia', label: 'Liên gia', alias: ['liengia', 'lg', 'soliengia', 'tenliengia', 'liengiaso'] },
+  { k: 'truongLG', label: 'Trưởng liên gia', alias: ['truongliengia', 'truonglg'] },
+  { k: 'maHo', label: 'Mã hộ / Số hộ', alias: ['maho', 'soho', 'sohokhau', 'mahogiadinh', 'mahokhau', 'hoso', 'sttho', 'hoso'] },
+  { k: 'diaChi', label: 'Địa chỉ', alias: ['diachi', 'noio', 'noiohientai', 'choohientai', 'diachithuongtru', 'noithuongtru', 'sonha', 'diachiho'] },
+  { k: 'hoTen', label: 'Họ và tên', req: true, alias: ['hoten', 'hovaten', 'hotennhankhau', 'hotendaydu', 'ten', 'hoten nhankhau'] },
+  { k: 'quanHe', label: 'Quan hệ với chủ hộ', alias: ['quanhe', 'quanhevoichuho', 'qhvoichuho', 'quanhechuho', 'qhvch', 'quanhevoich', 'quanhevoichuhokhau'] },
+  { k: 'ngaySinh', label: 'Ngày sinh', alias: ['ngaysinh', 'ngaythangnamsinh', 'namsinh', 'ns', 'sinhngay'] },
+  { k: 'gioiTinh', label: 'Giới tính', alias: ['gioitinh', 'gt', 'phai'] },
+  { k: 'cccd', label: 'Số CCCD', alias: ['cccd', 'socccd', 'cancuoc', 'socancuoc', 'cancuoccongdan', 'socancuoccongdan', 'cmnd', 'socmnd', 'cccdcmnd', 'socccdcmnd', 'sodinhdanh', 'sodinhdanhcanhan', 'madinhdanh'] },
+  { k: 'danToc', label: 'Dân tộc', alias: ['dantoc'] },
+  { k: 'tonGiao', label: 'Tôn giáo', alias: ['tongiao'] },
+  { k: 'ngheNghiep', label: 'Nghề nghiệp', alias: ['nghenghiep', 'nghe', 'congviec', 'nghenghiepnoilamviec'] },
+  { k: 'sdt', label: 'Số điện thoại', alias: ['sdt', 'sodienthoai', 'dienthoai', 'dt', 'sodt'] },
+  { k: 'cuTru', label: 'Tình trạng cư trú', alias: ['tinhtrangcutru', 'cutru', 'loaicutru', 'tinhtrang', 'hinhthuccutru'] },
+  { k: 'ghiChu', label: 'Ghi chú', alias: ['ghichu', 'note'] }
+];
+function autoMap(header) {
+  const H = header.map(norm), map = {}, used = new Set();
+  for (const f of FIELDS) { const i = H.findIndex((h, j) => !used.has(j) && f.alias.includes(h)); map[f.k] = i; if (i >= 0) used.add(i); }
+  for (const f of FIELDS) if (map[f.k] < 0) { const i = H.findIndex((h, j) => !used.has(j) && h && f.alias.some(a => a.length >= 5 && h.startsWith(a))); map[f.k] = i; if (i >= 0) used.add(i); }
+  return map;
+}
+function detectHeader(aoa) {
+  let best = { idx: 0, score: -1, map: null };
+  for (let r = 0; r < Math.min(25, aoa.length); r++) {
+    const map = autoMap((aoa[r] || []).map(String));
+    const score = Object.values(map).filter(i => i >= 0).length + (map.hoTen >= 0 ? 5 : 0);
+    if (score > best.score) best = { idx: r, score, map };
+  }
+  return best;
+}
+function parseCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const sample = text.split(/\r?\n/).slice(0, 15).join('\n');
+  const cnt = ch => (sample.match(new RegExp(ch === '\t' ? '\\t' : ch, 'g')) || []).length;
+  const c = cnt(','), s = cnt(';'), t = cnt('\t');
+  const dl = t > c && t > s ? '\t' : s > c ? ';' : ',';
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === dl) { row.push(f); f = ''; }
+    else if (ch === '\n') { row.push(f); rows.push(row); row = []; f = ''; }
+    else if (ch !== '\r') f += ch;
+  }
+  if (f !== '' || row.length) { row.push(f); rows.push(row); }
+  while (rows.length && !rows[rows.length - 1].some(x => String(x).trim())) rows.pop();
+  return rows;
+}
+async function readDataFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'csv' || ext === 'txt') {
+    const buf = await file.arrayBuffer();
+    let text = new TextDecoder('utf-8').decode(buf);
+    if (text.includes('�')) { try { text = new TextDecoder('windows-1258').decode(buf); } catch {} }
+    return { CSV: parseCSV(text) };
+  }
+  if (!window.XLSX) throw new Error('Chưa tải được thư viện đọc Excel (cần kết nối Internet). Bạn có thể lưu file Excel dưới dạng “CSV UTF-8” rồi nhập lại.');
+  const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+  const out = {};
+  for (const name of wb.SheetNames) out[name] = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '', blankrows: true });
+  return out;
+}
+function computePlan(aoa, hIdx, map) {
+  const g = (row, k) => (map[k] != null && map[k] >= 0) ? row[map[k]] : '';
+  const hasHoCol = map.maHo >= 0;
+  const lgs = new Map(), hos = new Map(), people = [], autoN = new Map();
+  let curLg = '', curHo = '', curHoKey = null, skipped = 0;
+  for (let r = hIdx + 1; r < aoa.length; r++) {
+    const row = aoa[r] || [];
+    const name = clean(g(row, 'hoTen'));
+    const lgRaw = clean(g(row, 'lienGia'));
+    const hoRaw = clean(g(row, 'maHo'));
+    if (lgRaw && lgRaw !== curLg) { curLg = lgRaw; curHo = ''; curHoKey = null; }
+    if (!name) { if (row.some(c => clean(c))) skipped++; continue; }
+    // Dòng tiêu đề nhóm kiểu "LIÊN GIA 3" nằm trong cột họ tên
+    if (/^lien gia\b/.test(normText(name)) && !clean(g(row, 'cccd')) && !clean(g(row, 'ngaySinh'))) { curLg = name; curHo = ''; curHoKey = null; continue; }
+    const lgName = curLg ? lgDisplay(curLg) : 'Chưa xếp liên gia';
+    const lk = lgKey(lgName);
+    if (!lgs.has(lk)) lgs.set(lk, { key: lk, name: lgName, truong: '' });
+    const tr = clean(g(row, 'truongLG')); if (tr) lgs.get(lk).truong = tr;
+    const quanHe = normQuanHe(g(row, 'quanHe'));
+    let hk;
+    if (hasHoCol) {
+      if (hoRaw) curHo = hoRaw;
+      const code = curHo || '(chưa có mã)';
+      hk = lk + '|' + norm(code);
+      if (!hos.has(hk)) hos.set(hk, { key: hk, lgKey: lk, maHo: code, diaChi: '' });
+    } else {
+      if (quanHe === 'Chủ hộ' || !curHoKey) { const n = (autoN.get(lk) || 0) + 1; autoN.set(lk, n); curHoKey = lk + '|' + n; hos.set(curHoKey, { key: curHoKey, lgKey: lk, maHo: String(n), diaChi: '' }); }
+      hk = curHoKey;
+    }
+    const H = hos.get(hk), addr = clean(g(row, 'diaChi')); if (addr && !H.diaChi) H.diaChi = addr;
+    people.push({ row: r + 1, hoKey: hk, hoTen: name, quanHe, ngaySinh: parseDate(g(row, 'ngaySinh')), gioiTinh: normGT(g(row, 'gioiTinh')), cccd: normCccd(g(row, 'cccd')), danToc: clean(g(row, 'danToc')), tonGiao: clean(g(row, 'tonGiao')), ngheNghiep: clean(g(row, 'ngheNghiep')), sdt: normPhone(g(row, 'sdt')), cuTru: normCuTru(g(row, 'cuTru')), ghiChu: clean(g(row, 'ghiChu')) });
+  }
+  // Cảnh báo
+  const warn = [], seen = new Map();
+  for (const p of people) if (p.cccd) { if (!seen.has(p.cccd)) seen.set(p.cccd, []); seen.get(p.cccd).push(p.row); }
+  const dups = [...seen.entries()].filter(([, rs]) => rs.length > 1);
+  if (dups.length) warn.push(`${dups.length} số CCCD bị trùng trong file (VD: ${esc(dups[0][0])} ở dòng ${dups[0][1].join(', ')}). Chỉ dòng sau cùng được giữ.`);
+  const bad = people.filter(p => p.cccd && !/^(\d{9}|\d{12})$/.test(p.cccd));
+  if (bad.length) warn.push(`${bad.length} số CCCD không đủ 12 chữ số (VD: dòng ${bad.slice(0, 5).map(p => p.row).join(', ')}).`);
+  const noCccd = people.filter(p => !p.cccd).length;
+  if (noCccd) warn.push(`${noCccd} người chưa có số CCCD (vẫn được nhập).`);
+  const hoCnt = new Map(); for (const p of people) hoCnt.set(p.hoKey, (hoCnt.get(p.hoKey) || 0) + (p.quanHe === 'Chủ hộ' ? 1 : 0));
+  const noChu = [...hos.keys()].filter(k => !hoCnt.get(k)).length;
+  if (noChu && map.quanHe >= 0) warn.push(`${noChu} hộ không có người ghi “Chủ hộ”. Người đầu tiên của hộ sẽ được hiển thị là chủ hộ.`);
+  if (lgs.has(lgKey('Chưa xếp liên gia'))) warn.push('Có người chưa có thông tin liên gia, sẽ được đưa vào “Chưa xếp liên gia”.');
+  if (skipped) warn.push(`${skipped} dòng không có họ tên đã bị bỏ qua.`);
+  return { lgs, hos, people, warn };
+}
+function applyPlan(plan, mode) {
+  const d = S.data, res = { lg: 0, ho: 0, nkNew: 0, nkUpd: 0 };
+  if (mode === 'replace') { d.lienGia = []; d.ho = []; d.nhanKhau = []; }
+  const lgBy = new Map(d.lienGia.map(l => [lgKey(l.ten), l]));
+  for (const L of plan.lgs.values()) {
+    let l = lgBy.get(L.key);
+    if (!l) { l = { id: uid(), ten: L.name, truong: L.truong, ghiChu: '' }; d.lienGia.push(l); lgBy.set(L.key, l); res.lg++; }
+    else if (L.truong) l.truong = L.truong;
+    L.id = l.id;
+  }
+  const hoBy = new Map(d.ho.map(h => [h.lienGiaId + '|' + norm(h.maHo), h]));
+  for (const H of plan.hos.values()) {
+    const lgId = plan.lgs.get(H.lgKey).id, k = lgId + '|' + norm(H.maHo);
+    let h = hoBy.get(k);
+    if (!h) { h = { id: uid(), lienGiaId: lgId, maHo: H.maHo, diaChi: H.diaChi, ghiChu: '' }; d.ho.push(h); hoBy.set(k, h); res.ho++; }
+    else if (H.diaChi) h.diaChi = H.diaChi;
+    H.id = h.id;
+  }
+  const byCccd = new Map(d.nhanKhau.filter(n => n.cccd).map(n => [n.cccd, n]));
+  const byNameHo = new Map(d.nhanKhau.map(n => [n.hoId + '|' + norm(n.hoTen) + '|' + n.ngaySinh, n]));
+  for (const P of plan.people) {
+    const hoId = plan.hos.get(P.hoKey).id;
+    const { row, hoKey, ...fields } = P;
+    let n = (P.cccd && byCccd.get(P.cccd)) || byNameHo.get(hoId + '|' + norm(P.hoTen) + '|' + P.ngaySinh);
+    if (n) { for (const [k, v] of Object.entries(fields)) if (v) n[k] = v; n.hoId = hoId; res.nkUpd++; }
+    else { n = { id: uid(), hoId, ...fields }; d.nhanKhau.push(n); res.nkNew++; }
+    if (n.cccd) byCccd.set(n.cccd, n);
+    byNameHo.set(hoId + '|' + norm(n.hoTen) + '|' + n.ngaySinh, n);
+  }
+  return res;
+}
+function viewNhap() {
+  if (!can('edit')) return noAccess();
+  main().innerHTML = `
+  <div class="page-head"><div><h2>Nhập dữ liệu dân cư</h2><div class="small muted">Hỗ trợ file Excel (.xlsx, .xls) và CSV. Mỗi dòng là một nhân khẩu.</div></div><span class="spacer"></span><button class="btn" data-act="template">Tải file mẫu</button></div>
+  <div class="card">
+    <div class="drop" id="drop"><div style="font-size:2rem">📄</div><b>Kéo thả file vào đây</b> hoặc <button class="link" type="button">chọn file</button><div class="small muted" style="margin-top:.4rem">Cột cần có: <b>Họ và tên</b>. Nên có: Liên gia, Mã hộ, Quan hệ với chủ hộ, Ngày sinh, Giới tính, Số CCCD…</div></div>
+    <details class="more"><summary>Hướng dẫn chuẩn bị file</summary><ul class="small">
+      <li>Dòng tiêu đề có thể nằm ở bất kỳ dòng nào trong 25 dòng đầu; ứng dụng tự nhận diện tên cột tiếng Việt (có dấu hoặc không dấu).</li>
+      <li>Nếu cột <b>Liên gia</b> và <b>Mã hộ</b> chỉ ghi ở dòng đầu của mỗi hộ (ô gộp), các dòng bên dưới sẽ tự hiểu là cùng hộ.</li>
+      <li>Nếu không có cột Mã hộ, mỗi người có quan hệ “Chủ hộ” sẽ bắt đầu một hộ mới.</li>
+      <li>Ngày sinh dạng dd/mm/yyyy, hoặc chỉ năm sinh. Số CCCD nên để định dạng Văn bản (Text) để không mất số 0 đầu.</li>
+    </ul></details>
+  </div>
+  <div id="imp"></div>`;
+  const drop = $('#drop');
+  const go = async file => {
+    if (!file) return;
+    busy(true, 'Đang đọc file…');
+    try {
+      const sheets = await readDataFile(file);
+      const names = Object.keys(sheets).filter(n => sheets[n].some(r => (r || []).some(c => clean(c))));
+      if (!names.length) throw new Error('File không có dữ liệu.');
+      let best = null;
+      for (const n of names) { const d = detectHeader(sheets[n]); if (!best || d.score > best.score) best = { ...d, sheet: n }; }
+      S.imp = { fileName: file.name, sheets, sheet: best.sheet, hIdx: best.idx, map: best.map };
+      renderImport();
+    } catch (e) { toast(e.message, true); }
+    finally { busy(false); }
+  };
+  drop.onclick = async () => go(await pickFile('.xlsx,.xls,.csv,.ods,.txt'));
+  drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+  drop.ondragleave = () => drop.classList.remove('over');
+  drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); go(e.dataTransfer.files[0]); };
+  if (S.imp) renderImport();
+}
+function renderImport() {
+  const box = $('#imp'); if (!box || !S.imp) return;
+  const im = S.imp, aoa = im.sheets[im.sheet], header = (aoa[im.hIdx] || []).map(String);
+  const colOpts = sel => `<option value="-1">(không có)</option>` + header.map((h, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(h || 'Cột ' + (i + 1))}</option>`).join('');
+  const plan = im.map.hoTen >= 0 ? computePlan(aoa, im.hIdx, im.map) : null;
+  const existing = S.data.nhanKhau.length;
+  box.innerHTML = `
+  <div class="card">
+    <div class="row"><h3 style="margin:0">Tệp: ${esc(im.fileName)}</h3><span class="spacer"></span><button class="btn sm" data-act="imp-cancel">Hủy</button></div>
+    <div class="row" style="margin:.8rem 0">
+      ${Object.keys(im.sheets).length > 1 ? `<label style="min-width:200px"><span>Trang tính</span><select id="imp-sheet">${Object.keys(im.sheets).map(n => `<option ${n === im.sheet ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
+      <label style="min-width:200px"><span>Dòng tiêu đề</span><select id="imp-h">${aoa.slice(0, 25).map((r, i) => (r || []).some(c => clean(c)) ? `<option value="${i}" ${i === im.hIdx ? 'selected' : ''}>Dòng ${i + 1}: ${esc(r.filter(String).slice(0, 4).join(' | ').slice(0, 60))}</option>` : '').join('')}</select></label>
+    </div>
+    <h3>Ghép cột</h3><p class="small muted" style="margin-top:-.3rem">Kiểm tra mỗi thông tin được lấy từ cột nào trong file. Sửa nếu nhận diện sai.</p>
+    <div class="map-grid">${FIELDS.map(f => `<label><span>${esc(f.label)}${f.req ? ' <i class="req">*</i>' : ''}</span><select data-map="${f.k}">${colOpts(im.map[f.k])}</select></label>`).join('')}</div>
+  </div>
+  ${!plan ? '<div class="alert warn">Chưa xác định được cột <b>Họ và tên</b>. Hãy chọn đúng dòng tiêu đề và cột họ tên.</div>' : `
+  <div class="card">
+    <h3>Xem trước</h3>
+    <div class="stats"><div class="stat"><div class="n">${plan.lgs.size}</div><div class="l">Liên gia</div></div><div class="stat"><div class="n">${plan.hos.size}</div><div class="l">Hộ</div></div><div class="stat"><div class="n">${plan.people.length}</div><div class="l">Nhân khẩu</div></div></div>
+    ${plan.warn.length ? `<div class="alert warn"><b>Lưu ý:</b><ul>${plan.warn.map(w => `<li>${w}</li>`).join('')}</ul></div>` : '<div class="alert ok">Dữ liệu hợp lệ.</div>'}
+    <div class="tbl-wrap"><table><thead><tr><th>Dòng</th><th>Liên gia</th><th>Mã hộ</th><th>Họ và tên</th><th>Quan hệ</th><th>Ngày sinh</th><th>GT</th><th>Số CCCD</th><th>Cư trú</th></tr></thead><tbody>
+      ${plan.people.slice(0, 12).map(p => { const H = plan.hos.get(p.hoKey); return `<tr><td class="muted">${p.row}</td><td>${esc(plan.lgs.get(H.lgKey).name)}</td><td>${esc(H.maHo)}</td><td><b>${esc(p.hoTen)}</b></td><td>${esc(p.quanHe)}</td><td class="nowrap">${esc(fmtDate(p.ngaySinh))}</td><td>${esc(p.gioiTinh)}</td><td>${esc(p.cccd)}</td><td>${esc(p.cuTru)}</td></tr>`; }).join('')}
+    </tbody></table></div>
+    ${plan.people.length > 12 ? `<p class="small muted">… và ${plan.people.length - 12} dòng nữa.</p>` : ''}
+    <h3 style="margin-top:1rem">Cách nhập</h3>
+    <label class="radio"><input type="radio" name="mode" value="merge" checked><div><b>Bổ sung và cập nhật</b><div class="small muted">Giữ dữ liệu hiện có (${existing} nhân khẩu). Người trùng số CCCD được cập nhật theo file; người mới được thêm vào.</div></div></label>
+    ${can('admin') ? `<label class="radio"><input type="radio" name="mode" value="replace"><div><b>Thay thế toàn bộ</b><div class="small muted">Xóa hết liên gia, hộ, nhân khẩu hiện có rồi nhập lại từ file.</div></div></label>` : ''}
+    <button class="btn primary" data-act="imp-run">Nhập ${plan.people.length} nhân khẩu</button>
+  </div>`}`;
+  $('#imp-sheet')?.addEventListener('change', e => { im.sheet = e.target.value; const d = detectHeader(im.sheets[im.sheet]); im.hIdx = d.idx; im.map = d.map; renderImport(); });
+  $('#imp-h').addEventListener('change', e => { im.hIdx = +e.target.value; im.map = autoMap((aoa[im.hIdx] || []).map(String)); renderImport(); });
+  $$('[data-map]', box).forEach(s => s.addEventListener('change', () => { im.map[s.dataset.map] = +s.value; renderImport(); }));
+}
+async function runImport() {
+  const im = S.imp; if (!im) return;
+  const plan = computePlan(im.sheets[im.sheet], im.hIdx, im.map);
+  const mode = $('input[name=mode]:checked')?.value || 'merge';
+  if (mode === 'replace' && !(await confirmBox(`Xóa toàn bộ <b>${S.data.nhanKhau.length}</b> nhân khẩu hiện có và thay bằng <b>${plan.people.length}</b> nhân khẩu từ file?`, { okText: 'Thay thế', danger: true, typeText: S.data.nhanKhau.length ? 'DONG Y' : '' }))) return;
+  busy(true, 'Đang nhập và mã hóa dữ liệu…');
+  const backup = JSON.stringify(S.data);
+  try {
+    const r = applyPlan(plan, mode);
+    await save();
+    S.imp = null;
+    toast(`Đã nhập: ${r.nkNew} nhân khẩu mới, ${r.nkUpd} cập nhật, ${r.ho} hộ mới, ${r.lg} liên gia mới.`);
+    location.hash = '#/lien-gia';
+  } catch (e) { S.data = JSON.parse(backup); toast('Nhập thất bại: ' + e.message, true); }
+  finally { busy(false); }
+}
+
+/* ============ Xuất & sao lưu ============ */
+function exportRows(lgId) {
+  const I = idx(), rows = [];
+  for (const l of sortedLG()) {
+    if (lgId && l.id !== lgId) continue;
+    for (const h of (I.hoByLg.get(l.id) || [])) for (const n of (I.nkByHo.get(h.id) || []))
+      rows.push([l.ten, l.truong || '', h.maHo, h.diaChi || '', n.hoTen, n.quanHe || '', fmtDate(n.ngaySinh), n.gioiTinh || '', n.cccd || '', n.danToc || '', n.tonGiao || '', n.ngheNghiep || '', n.sdt || '', n.cuTru || '', n.ghiChu || '']);
+  }
+  return rows;
+}
+function exportFile(lgId, forceCsv) {
+  const rows = exportRows(lgId);
+  const lg = lgId && S.data.lienGia.find(l => l.id === lgId);
+  const base = `nhan-khau-${lg ? norm(lg.ten) : 'tdp7'}-${nowStr()}`;
+  if (window.XLSX && !forceCsv) {
+    const ws = XLSX.utils.aoa_to_sheet([HEADERS, ...rows]);
+    ws['!cols'] = [14, 18, 8, 26, 24, 14, 12, 8, 15, 8, 10, 16, 13, 13, 20].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'NhanKhau');
+    XLSX.writeFile(wb, base + '.xlsx');
+  } else {
+    const q = v => /[",;\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+    download(new Blob(['﻿' + [HEADERS, ...rows].map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), base + '.csv');
+  }
+  toast(`Đã xuất ${rows.length} nhân khẩu.`);
+}
+function downloadTemplate() {
+  const sample = [
+    ['Liên gia 1', 'Nguyễn Văn Mẫu', '1', 'Số 1, ngõ 7, đường Mẫu', 'Nguyễn Văn Mẫu', 'Chủ hộ', '15/03/1970', 'Nam', '000000000001', 'Kinh', 'Không', 'Kinh doanh', '0900000001', 'Thường trú', ''],
+    ['', '', '', '', 'Trần Thị Mẫu', 'Vợ', '20/08/1972', 'Nữ', '000000000002', 'Kinh', 'Không', 'Nội trợ', '', 'Thường trú', ''],
+    ['', '', '', '', 'Nguyễn Văn Con', 'Con', '05/01/2010', 'Nam', '', 'Kinh', 'Không', 'Học sinh', '', 'Thường trú', 'Chưa có CCCD']
+  ];
+  if (window.XLSX) {
+    const ws = XLSX.utils.aoa_to_sheet([HEADERS, ...sample]);
+    ws['!cols'] = [14, 18, 8, 26, 24, 14, 12, 8, 15, 8, 10, 16, 13, 13, 20].map(w => ({ wch: w }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'NhanKhau');
+    XLSX.writeFile(wb, 'mau-nhap-nhan-khau.xlsx');
+  } else {
+    download(new Blob(['﻿' + [HEADERS, ...sample].map(r => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }), 'mau-nhap-nhan-khau.csv');
+  }
+}
+function viewDuLieu() {
+  const d = S.data;
+  main().innerHTML = `
+  <div class="page-head"><h2>Xuất dữ liệu & sao lưu</h2></div>
+  ${!Store.db ? '<div class="alert warn">Trình duyệt đang không lưu được dữ liệu lâu dài (chế độ ẩn danh hoặc xem trước). Hãy sao lưu trước khi đóng trang.</div>' : ''}
+  <div class="grid-2">
+    <div class="card"><h3>Xuất danh sách</h3><p class="small muted">Xuất toàn bộ ${d.nhanKhau.length} nhân khẩu ra file Excel, cùng định dạng với file nhập (có thể sửa rồi nhập lại).</p>
+      <div class="row"><button class="btn primary" data-act="export-xlsx">Xuất Excel</button><button class="btn" data-act="export-csv">Xuất CSV</button><button class="btn" data-act="template">Tải file mẫu</button></div>
+      <p class="small muted">File xuất ra <b>không được mã hóa</b>. Hãy bảo quản cẩn thận.</p></div>
+    <div class="card"><h3>Sao lưu (đã mã hóa)</h3><p class="small muted">Tệp sao lưu chứa toàn bộ dữ liệu và tài khoản, đã mã hóa. Dùng để chuyển sang máy khác hoặc phòng khi mất dữ liệu trình duyệt. Mở được bằng mật khẩu của tài khoản hiện có.</p>
+      <div class="row"><button class="btn primary" data-act="backup">Tải tệp sao lưu</button>${can('admin') ? '<button class="btn" data-act="restore">Khôi phục từ tệp</button>' : ''}</div>
+      <p class="small muted">Lần cập nhật dữ liệu gần nhất: ${d.meta.updatedAt ? esc(new Date(d.meta.updatedAt).toLocaleString('vi-VN')) : '—'}</p></div>
+  </div>
+  ${can('admin') ? `<div class="card"><h3 style="color:var(--red)">Vùng nguy hiểm</h3><p class="small muted">Xóa toàn bộ dữ liệu và tài khoản của ứng dụng trên thiết bị này (ví dụ khi bàn giao máy).</p><button class="btn danger" data-act="reset">Xóa dữ liệu trên máy này</button></div>` : ''}`;
+}
+function backup() {
+  const obj = { app: APP_ID, v: 1, exportedAt: new Date().toISOString(), vault: S.vault };
+  download(new Blob([JSON.stringify(obj)], { type: 'application/octet-stream' }), `sao-luu-tdp7-${nowStr()}.tdp7`);
+  toast('Đã tạo tệp sao lưu.');
+}
+
+/* ============ Tài khoản ============ */
+function viewTaiKhoan() {
+  const users = Object.entries(S.data.users).sort((a, b) => cmp(a[0], b[0]));
+  main().innerHTML = `
+  <div class="page-head"><h2>Tài khoản</h2></div>
+  <div class="grid-2">
+    <div class="card"><h3>Tài khoản của tôi</h3>
+      <div class="info" style="margin-bottom:.8rem"><div><span>Tên đăng nhập</span><b>${esc(S.user.u)}</b></div><div><span>Họ tên</span><b>${esc(S.user.hoTen)}</b></div><div><span>Quyền</span><b>${esc(ROLES[S.user.role])}</b></div></div>
+      <button class="btn" data-act="pw-change">Đổi mật khẩu</button></div>
+    ${can('admin') ? `<div class="card"><h3>Thông tin đơn vị</h3><div class="info" style="margin-bottom:.8rem"><div><span>Tên đơn vị</span><b>${esc(S.data.meta.tenDonVi)}</b></div><div><span>Phường/Xã</span><b>${esc(S.data.meta.phuong || '—')}</b></div></div><button class="btn" data-act="unit-edit">Sửa</button></div>` : ''}
+  </div>
+  ${can('admin') ? `<div class="card"><div class="row" style="margin-bottom:.7rem"><h3 style="margin:0">Quản lý tài khoản</h3><span class="spacer"></span><button class="btn primary" data-act="user-add">+ Thêm tài khoản</button></div>
+    <div class="tbl-wrap"><table><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Quyền</th><th></th></tr></thead><tbody>
+    ${users.map(([u, x]) => `<tr><td><b>${esc(u)}</b>${u === S.user.u ? ' <span class="tag">bạn</span>' : ''}</td><td>${esc(x.hoTen)}</td><td>${esc(ROLES[x.role])}</td><td class="actions-cell"><button class="btn sm" data-act="user-edit" data-id="${esc(u)}">Sửa quyền</button> <button class="btn sm" data-act="user-pw" data-id="${esc(u)}">Đặt lại mật khẩu</button> ${u !== S.user.u ? `<button class="btn sm danger" data-act="user-del" data-id="${esc(u)}">Xóa</button>` : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="small muted">Quyền: <b>Quản trị</b> – ${ROLE_DESC.admin}; <b>Cán bộ</b> – ${ROLE_DESC.canbo}; <b>Chỉ xem</b> – ${ROLE_DESC.xem}.<br>Tài khoản được lưu cùng dữ liệu trên thiết bị này. Sau khi thêm tài khoản, hãy tải tệp sao lưu mới nếu cần dùng ở máy khác.</p></div>` : ''}`;
+}
+const adminCount = () => Object.values(S.data.users).filter(x => x.role === 'admin').length;
+function userAdd() {
+  formModal({
+    title: 'Thêm tài khoản', values: { role: 'xem' },
+    fields: [{ k: 'u', label: 'Tên đăng nhập', required: true, placeholder: 'chữ không dấu, số' }, { k: 'hoTen', label: 'Họ tên', required: true }, { k: 'role', label: 'Quyền', type: 'select', options: Object.entries(ROLES).map(([k, v]) => [k, `${v} – ${ROLE_DESC[k]}`]) }, { k: 'p', label: 'Mật khẩu ban đầu (ít nhất 8 ký tự)', type: 'password', required: true }],
+    onSubmit: async v => {
+      const u = v.u.toLowerCase();
+      if (!/^[a-z0-9._-]{3,32}$/.test(u)) return 'Tên đăng nhập 3–32 ký tự: chữ không dấu, số, dấu . _ -';
+      if (S.data.users[u]) return 'Tên đăng nhập đã tồn tại.';
+      if (v.p.length < 8) return 'Mật khẩu phải có ít nhất 8 ký tự.';
+      S.vault.users[u] = await wrapDek(S.dekRaw, v.p);
+      S.data.users[u] = { hoTen: v.hoTen, role: v.role, createdAt: new Date().toISOString() };
+      if (!(await saveSafe())) { delete S.vault.users[u]; delete S.data.users[u]; return 'Không lưu được.'; }
+      toast('Đã thêm tài khoản ' + u); route();
+    }
+  });
+}
+function userEdit(u) {
+  const x = S.data.users[u];
+  formModal({
+    title: 'Sửa tài khoản ' + u, values: x,
+    fields: [{ k: 'hoTen', label: 'Họ tên', required: true }, { k: 'role', label: 'Quyền', type: 'select', options: Object.entries(ROLES) }],
+    onSubmit: async v => {
+      if (x.role === 'admin' && v.role !== 'admin' && adminCount() <= 1) return 'Phải còn ít nhất một tài khoản Quản trị.';
+      Object.assign(x, v);
+      if (!(await saveSafe())) return 'Không lưu được.';
+      if (u === S.user.u) { Object.assign(S.user, v); renderShell(); }
+      toast('Đã cập nhật.'); route();
+    }
+  });
+}
+function userPw(u, self) {
+  const fields = self ? [{ k: 'old', label: 'Mật khẩu hiện tại', type: 'password', required: true }] : [];
+  fields.push({ k: 'p', label: 'Mật khẩu mới (ít nhất 8 ký tự)', type: 'password', required: true }, { k: 'p2', label: 'Nhập lại mật khẩu mới', type: 'password', required: true });
+  formModal({
+    title: self ? 'Đổi mật khẩu' : 'Đặt lại mật khẩu cho ' + u, fields, submitText: 'Đổi mật khẩu',
+    onSubmit: async v => {
+      if (self) { try { await unwrapDek(S.vault.users[u], v.old); } catch { return 'Mật khẩu hiện tại không đúng.'; } }
+      if (v.p.length < 8) return 'Mật khẩu mới phải có ít nhất 8 ký tự.';
+      if (v.p !== v.p2) return 'Hai lần nhập không khớp.';
+      const old = S.vault.users[u];
+      S.vault.users[u] = await wrapDek(S.dekRaw, v.p);
+      try { await Store.set('vault', S.vault); } catch (e) { S.vault.users[u] = old; return 'Không lưu được.'; }
+      toast('Đã đổi mật khẩu.');
+    }
+  });
+}
+async function userDel(u) {
+  const x = S.data.users[u];
+  if (x.role === 'admin' && adminCount() <= 1) return toast('Phải còn ít nhất một tài khoản Quản trị.', true);
+  if (!(await confirmBox(`Xóa tài khoản <b>${esc(u)}</b> (${esc(x.hoTen)})?`, { okText: 'Xóa', danger: true }))) return;
+  delete S.data.users[u]; delete S.vault.users[u];
+  await saveSafe(); toast('Đã xóa tài khoản.'); route();
+}
+
+/* ============ Xử lý sự kiện chung ============ */
+document.addEventListener('click', async e => {
+  const nav = e.target.closest('[data-href]');
+  const el = e.target.closest('[data-act]');
+  if (el && !el.closest('.modal-bg')) {
+    const id = el.dataset.id, d = S.data;
+    switch (el.dataset.act) {
+      case 'logout': return logout('Bạn đã đăng xuất.');
+      case 'lg-add': return lgForm();
+      case 'lg-edit': return lgForm(d.lienGia.find(x => x.id === id));
+      case 'lg-del': {
+        const l = d.lienGia.find(x => x.id === id), hs = d.ho.filter(h => h.lienGiaId === id), hids = new Set(hs.map(h => h.id)), np = d.nhanKhau.filter(n => hids.has(n.hoId)).length;
+        if (!(await confirmBox(`Xóa <b>${esc(l.ten)}</b>${hs.length ? ` cùng <b>${hs.length}</b> hộ và <b>${np}</b> nhân khẩu bên trong` : ''}? Không thể hoàn tác.`, { okText: 'Xóa', danger: true, typeText: hs.length ? 'XOA' : '' }))) return;
+        d.lienGia = d.lienGia.filter(x => x.id !== id); d.ho = d.ho.filter(h => !hids.has(h.id)); d.nhanKhau = d.nhanKhau.filter(n => !hids.has(n.hoId));
+        await saveSafe(); toast('Đã xóa liên gia.'); location.hash = '#/lien-gia'; return;
+      }
+      case 'ho-add': return hoForm(null, id);
+      case 'ho-edit': return hoForm(d.ho.find(x => x.id === id));
+      case 'ho-del': {
+        const h = d.ho.find(x => x.id === id), np = d.nhanKhau.filter(n => n.hoId === id).length;
+        if (!(await confirmBox(`Xóa hộ <b>${esc(h.maHo)}</b>${np ? ` và <b>${np}</b> nhân khẩu trong hộ` : ''}? Không thể hoàn tác.`, { okText: 'Xóa', danger: true }))) return;
+        d.ho = d.ho.filter(x => x.id !== id); d.nhanKhau = d.nhanKhau.filter(n => n.hoId !== id);
+        await saveSafe(); toast('Đã xóa hộ.'); location.hash = '#/lien-gia/' + h.lienGiaId; return;
+      }
+      case 'nk-add': return nkForm(null, id);
+      case 'nk-edit': return nkForm(d.nhanKhau.find(x => x.id === id));
+      case 'nk-del': {
+        const n = d.nhanKhau.find(x => x.id === id);
+        if (!(await confirmBox(`Xóa nhân khẩu <b>${esc(n.hoTen)}</b> khỏi hộ?`, { okText: 'Xóa', danger: true }))) return;
+        d.nhanKhau = d.nhanKhau.filter(x => x.id !== id); await saveSafe(); toast('Đã xóa nhân khẩu.'); route(); return;
+      }
+      case 'person': return renderResults(id);
+      case 'print': return window.print();
+      case 'export-xlsx': return exportFile(id);
+      case 'export-csv': return exportFile(null, true);
+      case 'template': return downloadTemplate();
+      case 'backup': return backup();
+      case 'restore': return restoreBackup();
+      case 'reset': return resetDevice();
+      case 'imp-cancel': S.imp = null; return route();
+      case 'imp-run': return runImport();
+      case 'pw-change': return userPw(S.user.u, true);
+      case 'user-add': return userAdd();
+      case 'user-edit': return userEdit(id);
+      case 'user-pw': return userPw(id, false);
+      case 'user-del': return userDel(id);
+      case 'unit-edit': return formModal({ title: 'Thông tin đơn vị', values: S.data.meta, fields: [{ k: 'tenDonVi', label: 'Tên đơn vị', required: true }, { k: 'phuong', label: 'Phường/Xã' }], onSubmit: async v => { Object.assign(S.data.meta, v); if (!(await saveSafe())) return 'Không lưu được.'; renderShell(); route(); } });
+    }
+    return;
+  }
+  if (nav && !nav.closest('.modal-bg') && !e.target.closest('a,button:not([data-href])')) { location.hash = nav.dataset.href; }
+  else if (nav && nav.tagName === 'BUTTON') { location.hash = nav.dataset.href; }
+});
+
+/* ============ Khởi động ============ */
+(async function boot() {
+  if (!window.crypto?.subtle) {
+    $('#app').innerHTML = '<div class="auth"><div class="auth-card"><h3>Không hỗ trợ</h3><p>Ứng dụng cần chạy qua địa chỉ <b>https://</b> (ví dụ GitHub Pages) trên trình duyệt hiện đại (Chrome, Edge, Firefox, Safari).</p></div></div>';
+    return;
+  }
+  await Store.open();
+  try { navigator.storage?.persist?.(); } catch {}
+  try { S.vault = await Store.get('vault'); } catch { S.vault = null; }
+  if (S.vault) renderLogin(); else renderSetup();
+})();
+})();
+</script>
+</body>
+</html>
